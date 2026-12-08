@@ -1,6 +1,7 @@
 package com.wiredworld.docker;
 
 import com.github.dockerjava.api.DockerClient;
+import com.github.dockerjava.api.exception.NotModifiedException;
 import com.wiredworld.core.NamingSchema;
 import com.github.dockerjava.api.command.CreateContainerCmd;
 import com.github.dockerjava.api.command.CreateNetworkCmd;
@@ -37,16 +38,22 @@ public final class DockerJavaEngineAdapter implements DockerEngineAdapter {
 
     private synchronized DockerClient client() {
         if (client == null) {
-            DefaultDockerClientConfig config = DefaultDockerClientConfig.createDefaultConfigBuilder()
-                    .withDockerHost(endpoint)
-                    .build();
-            OkDockerHttpClient httpClient = new OkDockerHttpClient.Builder()
-                    .dockerHost(config.getDockerHost())
-                    .sslConfig(config.getSSLConfig())
-                    .connectTimeout(5)
-                    .readTimeout(120)
-                    .build();
-            client = DockerClientImpl.getInstance(config, httpClient);
+            try {
+                DefaultDockerClientConfig config = DefaultDockerClientConfig.createDefaultConfigBuilder()
+                        .withDockerHost(endpoint)
+                        .build();
+                OkDockerHttpClient httpClient = new OkDockerHttpClient.Builder()
+                        .dockerHost(config.getDockerHost())
+                        .sslConfig(config.getSSLConfig())
+                        .connectTimeout(5)
+                        .readTimeout(120)
+                        .build();
+                client = DockerClientImpl.getInstance(config, httpClient);
+            } catch (Throwable t) {
+                // Missing runtime deps (NoClassDefFoundError) or a broken endpoint must
+                // never crash the server thread; surface a controlled error instead.
+                throw new IllegalStateException("Docker client unavailable (" + endpoint + "): " + t, t);
+            }
         }
         return client;
     }
@@ -56,7 +63,7 @@ public final class DockerJavaEngineAdapter implements DockerEngineAdapter {
         try {
             client().pingCmd().exec();
             return true;
-        } catch (RuntimeException e) {
+        } catch (Throwable t) {
             return false;
         }
     }
@@ -139,12 +146,29 @@ public final class DockerJavaEngineAdapter implements DockerEngineAdapter {
 
     @Override
     public void startContainer(String containerIdOrName) {
-        client().startContainerCmd(containerIdOrName).exec();
+        try {
+            client().startContainerCmd(containerIdOrName).exec();
+        } catch (NotModifiedException alreadyRunning) {
+            // Docker answers 304 when the container is already running: idempotent success.
+        }
     }
 
     @Override
     public void stopContainer(String containerIdOrName) {
-        client().stopContainerCmd(containerIdOrName).exec();
+        try {
+            client().stopContainerCmd(containerIdOrName).exec();
+        } catch (NotModifiedException alreadyStopped) {
+            // already stopped: fine
+        } catch (RuntimeException e) {
+            // stop may time out (docker-java wraps it in UncheckedIOException); escalate
+            // to a forceful kill so shutdown/adoption never hangs on a stuck container.
+            try {
+                client().killContainerCmd(containerIdOrName).exec();
+            } catch (RuntimeException killFailed) {
+                throw new IllegalStateException(
+                        "stop and kill both failed for " + containerIdOrName + ": " + e, e);
+            }
+        }
     }
 
     @Override

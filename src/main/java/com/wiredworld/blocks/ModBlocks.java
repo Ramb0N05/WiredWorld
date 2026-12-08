@@ -26,6 +26,12 @@ public final class ModBlocks {
         return p.mapColor(MapColor.COLOR_ORANGE).strength(1.5f).sound(SoundType.METAL);
     }
 
+    // Cables are thin Mekanism-style connections: no occlusion so adjacent block
+    // faces are not culled (otherwise you would see into a void next to cables).
+    private static BlockBehaviour.Properties cableProps(BlockBehaviour.Properties p) {
+        return passiveProps(p).noOcclusion();
+    }
+
     public static final DeferredHolder<Block, ? extends Block> COMPUTER =
             BLOCKS.registerBlock("computer", p -> new DeviceBlock(p, DeviceRole.COMPUTER), ModBlocks::deviceProps);
     public static final DeferredHolder<Block, ? extends Block> ROUTER =
@@ -35,7 +41,7 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, ? extends Block> MODEM =
             BLOCKS.registerBlock("modem", p -> new DeviceBlock(p, DeviceRole.MODEM), ModBlocks::deviceProps);
     public static final DeferredHolder<Block, ? extends Block> NETWORK_CABLE =
-            BLOCKS.registerBlock("network_cable", CableBlock::new, ModBlocks::passiveProps);
+            BLOCKS.registerBlock("network_cable", CableBlock::new, ModBlocks::cableProps);
     public static final DeferredHolder<Block, ? extends Block> BROWSER_COMPUTER =
             BLOCKS.registerBlock("browser_computer", p -> new DeviceBlock(p, DeviceRole.BROWSER), ModBlocks::deviceProps);
     public static final DeferredHolder<Block, ? extends Block> ADMIN_BROWSER_COMPUTER =
@@ -49,7 +55,7 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, ? extends Block> MONITOR =
             BLOCKS.registerBlock("monitor", MonitorBlock::new, ModBlocks::passiveProps);
     public static final DeferredHolder<Block, ? extends Block> MONITOR_CABLE =
-            BLOCKS.registerBlock("monitor_cable", MonitorCableBlock::new, ModBlocks::passiveProps);
+            BLOCKS.registerBlock("monitor_cable", MonitorCableBlock::new, ModBlocks::cableProps);
 
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);

@@ -116,7 +116,9 @@ public final class WiredWorldCommonConfig {
         browserMemoryMb = builder.defineInRange("memoryMb", 2048L, 0L, 1048576L);
         browserPidsLimit = builder.defineInRange("pidsLimit", 512L, 0L, 1000000L);
         browserShmMb = builder.defineInRange("shmMb", 2048L, 0L, 65536L);
-        enableAdminBrowser = builder.define("enableAdminBrowser", false);
+        // Default true: the admin browser is documented as creative-only available
+        // (README), so it must show up in the creative inventory by default.
+        enableAdminBrowser = builder.define("enableAdminBrowser", true);
         builder.pop();
 
         builder.push("monitor");

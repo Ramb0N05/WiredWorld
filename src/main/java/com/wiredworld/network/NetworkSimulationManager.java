@@ -1,6 +1,8 @@
 package com.wiredworld.network;
 
+import com.wiredworld.ModErrorReporter;
 import com.wiredworld.ModSounds;
+import com.wiredworld.blocks.DeviceBlock;
 import com.wiredworld.config.WiredWorldConfig;
 import com.wiredworld.core.AddressModel;
 import com.wiredworld.core.CableGraph;
@@ -97,27 +99,56 @@ public final class NetworkSimulationManager {
     }
 
     public void onServerTick() {
-        Runnable r;
-        while ((r = mainThreadResults.poll()) != null) {
-            r.run();
+        try {
+            Runnable r;
+            while ((r = mainThreadResults.poll()) != null) {
+                r.run();
+            }
+            tickCounter++;
+            if (tickCounter % FAN_SOUND_INTERVAL_TICKS == 0) {
+                playComputerFanAmbience();
+            }
+            if (dirtyNetworks.isEmpty()) {
+                return; // REQ-ARCH-06: no topology change, no work this tick
+            }
+            List<Integer> dirty = new ArrayList<>(dirtyNetworks);
+            dirtyNetworks.clear();
+            AddressModel addresses = AddressModel.parse(WiredWorldConfig.common.supernet.get());
+            Map<Integer, Map<Long, Integer>> byNetwork = new HashMap<>();
+            for (RegisteredDevice device : devices.values()) {
+                byNetwork.computeIfAbsent(device.networkId(), k -> new LinkedHashMap<>())
+                        .put(device.pos(), device.deviceId());
+            }
+            for (IslandResolver.NetworkResolution resolution : IslandResolver.resolve(graph, byNetwork, placementTimes)) {
+                try {
+                    applyResolution(addresses, resolution);
+                } catch (Throwable t) {
+                    markDevicesError(resolution);
+                    ModErrorReporter.report(server, "network resolution (network " + resolution.networkId() + ")", t);
+                }
+            }
+        } catch (Throwable t) {
+            ModErrorReporter.report(server, "network simulation tick", t);
         }
-        tickCounter++;
-        if (tickCounter % FAN_SOUND_INTERVAL_TICKS == 0) {
-            playComputerFanAmbience();
-        }
-        if (dirtyNetworks.isEmpty()) {
-            return; // REQ-ARCH-06: no topology change, no work this tick
-        }
-        List<Integer> dirty = new ArrayList<>(dirtyNetworks);
-        dirtyNetworks.clear();
-        AddressModel addresses = AddressModel.parse(WiredWorldConfig.common.supernet.get());
-        Map<Integer, Map<Long, Integer>> byNetwork = new HashMap<>();
-        for (RegisteredDevice device : devices.values()) {
-            byNetwork.computeIfAbsent(device.networkId(), k -> new LinkedHashMap<>())
-                    .put(device.pos(), device.deviceId());
-        }
-        for (IslandResolver.NetworkResolution resolution : IslandResolver.resolve(graph, byNetwork, placementTimes)) {
-            applyResolution(addresses, resolution);
+    }
+
+    /** Best effort: flag the devices of the failed network as errored. */
+    private void markDevicesError(IslandResolver.NetworkResolution resolution) {
+        try {
+            for (long pos : resolution.activeIsland()) {
+                RegisteredDevice device = devices.get(pos);
+                if (device == null) {
+                    continue;
+                }
+                BlockPos blockPos = BlockPos.of(pos);
+                var level = server.overworld();
+                var state = level.getBlockState(blockPos);
+                if (state.hasProperty(DeviceBlock.ERROR) && !state.getValue(DeviceBlock.ERROR)) {
+                    level.setBlock(blockPos, state.setValue(DeviceBlock.ERROR, true), 3);
+                }
+            }
+        } catch (Throwable t) {
+            ModErrorReporter.report(server, "error state update", t);
         }
     }
 
@@ -175,15 +206,23 @@ public final class NetworkSimulationManager {
 
     /** Stops all managed containers on controlled server stop (REQ-DOC-04 row 10, REQ-DOC-14). */
     public void onServerStopping() {
-        if (!WiredWorldConfig.common.stopContainersOnServerStop.get()) {
-            return;
-        }
-        if (adapter.isAvailable()) {
-            for (DockerEngineAdapter.ContainerInfo info : adapter.listManagedContainers()) {
-                if (info.running()) {
-                    adapter.stopContainer(info.id());
+        try {
+            if (!WiredWorldConfig.common.stopContainersOnServerStop.get()) {
+                return;
+            }
+            if (adapter.isAvailable()) {
+                for (DockerEngineAdapter.ContainerInfo info : adapter.listManagedContainers()) {
+                    if (info.running()) {
+                        try {
+                            adapter.stopContainer(info.id());
+                        } catch (Throwable t) {
+                            ModErrorReporter.report(server, "stop container " + info.name(), t);
+                        }
+                    }
                 }
             }
+        } catch (Throwable t) {
+            ModErrorReporter.report(server, "server stop container cleanup", t);
         }
     }
 }

@@ -10,15 +10,19 @@ import com.wiredworld.items.ModDataComponents;
 import com.wiredworld.items.ModItems;
 import com.wiredworld.network.ModNetworking;
 import com.wiredworld.network.NetworkSimulationManager;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.transfer.energy.EmptyEnergyHandler;
 
 /**
  * Main mod class of WiredWorld (modid wiredworld). Registers blocks, items,
@@ -69,9 +73,30 @@ public final class WiredWorld {
             }
         });
 
+        registerCapabilities(modBus);
+
         NeoForge.EVENT_BUS.addListener(this::onServerTick);
         NeoForge.EVENT_BUS.addListener(this::onServerStarted);
         NeoForge.EVENT_BUS.addListener(this::onServerStopping);
+    }
+
+    /**
+     * Exposes an empty energy handler on all device/passive blocks so Mekanism
+     * universal cables recognize them as acceptors and visually connect
+     * (soft compat, no Mekanism dependency). The handler accepts nothing.
+     */
+    private static void registerCapabilities(IEventBus modBus) {
+        modBus.addListener((RegisterCapabilitiesEvent event) -> {
+            Block[] blocks = {
+                    ModBlocks.COMPUTER.get(), ModBlocks.ROUTER.get(), ModBlocks.SWITCH.get(),
+                    ModBlocks.MODEM.get(), ModBlocks.NETWORK_CABLE.get(), ModBlocks.BROWSER_COMPUTER.get(),
+                    ModBlocks.ADMIN_BROWSER_COMPUTER.get(), ModBlocks.POE_INJECTOR.get(),
+                    ModBlocks.POE_SWITCH.get(), ModBlocks.POE_EXTRACTOR.get(), ModBlocks.MONITOR.get(),
+                    ModBlocks.MONITOR_CABLE.get()
+            };
+            event.registerBlock(Capabilities.Energy.BLOCK,
+                    (level, pos, state, blockEntity, side) -> EmptyEnergyHandler.INSTANCE, blocks);
+        });
     }
 
     /** Engine adapter: docker-java on servers, mock when the system property is set. */
@@ -93,17 +118,29 @@ public final class WiredWorld {
     }
 
     private void onServerTick(ServerTickEvent.Post event) {
-        NetworkSimulationManager.get(event.getServer(), engineAdapter()).onServerTick();
+        try {
+            NetworkSimulationManager.get(event.getServer(), engineAdapter()).onServerTick();
+        } catch (Throwable t) {
+            ModErrorReporter.report(event.getServer(), "server tick", t);
+        }
     }
 
     private void onServerStarted(ServerStartedEvent event) {
-        NetworkSimulationManager.get(event.getServer(), engineAdapter());
+        try {
+            NetworkSimulationManager.get(event.getServer(), engineAdapter());
+        } catch (Throwable t) {
+            ModErrorReporter.report(event.getServer(), "server start", t);
+        }
     }
 
     private void onServerStopping(ServerStoppingEvent event) {
-        if (WiredWorldConfig.common != null
-                && WiredWorldConfig.common.stopContainersOnServerStop.get()) {
-            NetworkSimulationManager.get(event.getServer(), engineAdapter()).onServerStopping();
+        try {
+            if (WiredWorldConfig.common != null
+                    && WiredWorldConfig.common.stopContainersOnServerStop.get()) {
+                NetworkSimulationManager.get(event.getServer(), engineAdapter()).onServerStopping();
+            }
+        } catch (Throwable t) {
+            ModErrorReporter.report(event.getServer(), "server stop", t);
         }
     }
 }

@@ -216,6 +216,13 @@ tasks.register('clientJar', Jar) {
     from(clientModMetadata)
 }
 
+// The full artifact also ships the client GUI classes so right-click GUIs work
+// with a single jar on client and server (the separate client artifact stays
+// minimal and docker-free, REQ-VAR-01/REQ-VAR-04).
+tasks.named('jar', Jar) {
+    from(sourceSets.client.output)
+}
+
 tasks.named('build') {
     dependsOn tasks.named('clientJar')
 }
