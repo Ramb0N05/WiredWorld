@@ -3,7 +3,11 @@ package com.wiredworld.blocks;
 import com.wiredworld.network.ModNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -17,8 +21,12 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Switch block, also base of the PoE switch variant. Multiblock along one axis
@@ -67,5 +75,112 @@ public class SwitchBlock extends Block implements EntityBlock {
                     new ModNetworking.OpenGuiPayload(pos.asLong(), "switch"));
         }
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!level.isClientSide()) {
+            updateMultiblock(level, pos);
+        }
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        for (Direction.Axis axis : Direction.Axis.values()) {
+            updateMultiblock(level, pos.relative(axis, 1));
+            updateMultiblock(level, pos.relative(axis, -1));
+        }
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
+                                   Orientation orientation, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
+        if (!level.isClientSide()) {
+            updateMultiblock(level, pos);
+        }
+    }
+
+    /**
+     * Forms or extends the switch multiblock (REQ-BLK-04/05): contiguous same-variant
+     * switches along one axis, length 1..8. The segment with the lowest coordinate
+     * along the axis is the primary and carries LENGTH; all segments share one
+     * unified texture via the single-variant blockstate. A freshly formed valid
+     * multiblock is confirmed with sound and particles like Mekanism multiblocks.
+     */
+    private void updateMultiblock(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof SwitchBlock)) {
+            return;
+        }
+        List<BlockPos> best = List.of(pos);
+        Direction.Axis bestAxis = state.getValue(AXIS);
+        for (Direction.Axis axis : Direction.Axis.values()) {
+            List<BlockPos> run = collectRun(level, pos, axis);
+            if (run.size() > best.size()) {
+                best = run;
+                bestAxis = axis;
+            }
+        }
+        if (best.size() < 2 || best.size() > 8) {
+            applySegment(level, pos, bestAxis, 1, true, false);
+            return;
+        }
+        BlockPos primary = best.get(0);
+        int oldLength = level.getBlockState(primary).getValue(LENGTH);
+        for (BlockPos segment : best) {
+            applySegment(level, segment, bestAxis, best.size(), segment.equals(primary), false);
+        }
+        if (oldLength < best.size()) {
+            confirmFormation(level, primary, best.size(), bestAxis);
+        }
+    }
+
+    private List<BlockPos> collectRun(Level level, BlockPos start, Direction.Axis axis) {
+        List<BlockPos> run = new ArrayList<>();
+        Direction positive = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
+        Direction negative = positive.getOpposite();
+        BlockPos cursor = start;
+        while (isSameVariant(level.getBlockState(cursor))) {
+            run.add(0, cursor.immutable());
+            cursor = cursor.relative(negative);
+        }
+        cursor = start.relative(positive);
+        while (isSameVariant(level.getBlockState(cursor))) {
+            run.add(cursor.immutable());
+            cursor = cursor.relative(positive);
+        }
+        return run;
+    }
+
+    private boolean isSameVariant(BlockState state) {
+        return state.getBlock() instanceof SwitchBlock other && other.poeVariant() == poeVariant;
+    }
+
+    private void applySegment(Level level, BlockPos pos, Direction.Axis axis, int length, boolean primary,
+                              boolean force) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof SwitchBlock)) {
+            return;
+        }
+        BlockState updated = state.setValue(AXIS, axis).setValue(LENGTH, length).setValue(PRIMARY, primary);
+        if (force || !updated.equals(state)) {
+            level.setBlock(pos, updated, 3);
+        }
+        if (!primary && level.getBlockEntity(pos) != null) {
+            level.removeBlockEntity(pos);
+        }
+    }
+
+    /** Mekanism-style formation confirmation: sound plus particles at the primary segment. */
+    private void confirmFormation(Level level, BlockPos primary, int length, Direction.Axis axis) {
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.playSound(null, primary, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0f, 1.0f);
+            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                    primary.getX() + 0.5, primary.getY() + 0.5, primary.getZ() + 0.5,
+                    12, 0.4, 0.4, 0.4, 0.05);
+        }
     }
 }
