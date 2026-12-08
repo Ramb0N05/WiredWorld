@@ -323,10 +323,6 @@ tasks.named<JacocoCoverageVerification>("jacocoTestCoverageVerification") {
     executionData(fileTree(layout.buildDirectory.dir("jacoco")) { include("*.exec") })
     sourceDirectories.from(files(sourceSets["main"].java.srcDirs))
     classDirectories.from(files(sourceSets["main"].output.classesDirs))
-    coverageSourceDirs.from(files(sourceSets["main"].java.srcDirs))
-    reports {
-        xml.required = true
-    }
     violationRules {
         rule {
             limit {
