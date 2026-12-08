@@ -37,6 +37,8 @@ public final class WiredWorld {
         ModItems.register(modBus);
         ModBlockEntities.register(modBus);
         ModDataComponents.register(modBus);
+        ModSounds.register(modBus);
+        ModCreativeTabs.register(modBus);
         WiredWorldConfig.register(container);
         ModNetworking.register(modBus);
         modBus.addListener((RegisterGameTestsEvent event) -> {

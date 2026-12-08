@@ -21,5 +21,7 @@
   "gui.wiredworld.monitor": "Monitor-Einstellungen",
   "gui.wiredworld.browser": "Browser",
   "gui.wiredworld.close": "Schließen",
-  "gui.wiredworld.simulation_hint": "Die Simulation läuft nur mit der Vollvariante (wiredworld-full)."
+  "gui.wiredworld.simulation_hint": "Die Simulation läuft nur mit der Vollvariante (wiredworld-full).",
+  "subtitles.wiredworld.computer_fan": "Computerluefter summt",
+  "subtitles.wiredworld.modem_handshake": "Modem-Handshake"
 }

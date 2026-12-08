@@ -1,5 +1,6 @@
 package com.wiredworld.network;
 
+import com.wiredworld.ModSounds;
 import com.wiredworld.config.WiredWorldConfig;
 import com.wiredworld.core.AddressModel;
 import com.wiredworld.core.CableGraph;
@@ -8,7 +9,9 @@ import com.wiredworld.core.IslandResolver;
 import com.wiredworld.core.NamingSchema;
 import com.wiredworld.core.RouterModemProfile;
 import com.wiredworld.docker.DockerEngineAdapter;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.sounds.SoundSource;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,6 +41,8 @@ public final class NetworkSimulationManager {
     private final Map<Long, Long> placementTimes = new HashMap<>();
     private final Set<Integer> dirtyNetworks = ConcurrentHashMap.newKeySet();
     private final ConcurrentLinkedQueue<Runnable> mainThreadResults = new ConcurrentLinkedQueue<>();
+    private static final int FAN_SOUND_INTERVAL_TICKS = 80;
+    private long tickCounter;
 
     public record RegisteredDevice(long pos, int networkId, int deviceId, UUID identity,
                                    DeviceRole role, boolean powered) {
@@ -96,6 +101,10 @@ public final class NetworkSimulationManager {
         while ((r = mainThreadResults.poll()) != null) {
             r.run();
         }
+        tickCounter++;
+        if (tickCounter % FAN_SOUND_INTERVAL_TICKS == 0) {
+            playComputerFanAmbience();
+        }
         if (dirtyNetworks.isEmpty()) {
             return; // REQ-ARCH-06: no topology change, no work this tick
         }
@@ -109,6 +118,17 @@ public final class NetworkSimulationManager {
         }
         for (IslandResolver.NetworkResolution resolution : IslandResolver.resolve(graph, byNetwork, placementTimes)) {
             applyResolution(addresses, resolution);
+        }
+    }
+
+    /** Quiet fan loop near every placed computer, audible like Mekanism machines (~16 blocks). */
+    private void playComputerFanAmbience() {
+        for (RegisteredDevice device : devices.values()) {
+            if (device.role() == DeviceRole.COMPUTER || device.role() == DeviceRole.BROWSER
+                    || device.role() == DeviceRole.ADMIN_BROWSER) {
+                server.overworld().playSound(null, BlockPos.of(device.pos()),
+                        ModSounds.COMPUTER_FAN.get(), SoundSource.BLOCKS, 0.8f, 1.0f);
+            }
         }
     }
 

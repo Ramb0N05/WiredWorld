@@ -1,5 +1,6 @@
 package com.wiredworld.client;
 
+import com.wiredworld.network.ModNetworking;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.Mod;
 
@@ -12,5 +13,6 @@ public final class WiredWorldClient {
 
     public WiredWorldClient() {
         DeviceScreens.register();
+        ModNetworking.openGuiHandler = ClientGuiHandler::handleOpenGui;
     }
 }

@@ -1,7 +1,68 @@
 {
-  "variants": {
-    "": {
-      "model": "wiredworld:block/network_cable"
+  "multipart": [
+    {
+      "apply": {
+        "model": "wiredworld:block/network_cable_core"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "wiredworld:block/network_cable_extension",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "wiredworld:block/network_cable_extension",
+        "y": 90,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "wiredworld:block/network_cable_extension",
+        "y": 180,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "wiredworld:block/network_cable_extension",
+        "y": 270,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "wiredworld:block/network_cable_extension",
+        "x": 270,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "wiredworld:block/network_cable_extension",
+        "x": 90,
+        "uvlock": true
+      }
     }
-  }
+  ]
 }

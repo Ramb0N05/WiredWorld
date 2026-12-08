@@ -51,6 +51,21 @@ public final class ModNetworking {
         }
     }
 
+    public record OpenGuiPayload(long blockEntityPos, String screen)
+            implements CustomPacketPayload {
+        public static final Type<OpenGuiPayload> TYPE = new Type<>(id("open_gui"));
+        public static final StreamCodec<FriendlyByteBuf, OpenGuiPayload> STREAM_CODEC =
+                StreamCodec.of((buf, p) -> {
+                    buf.writeLong(p.blockEntityPos);
+                    buf.writeUtf(p.screen);
+                }, buf -> new OpenGuiPayload(buf.readLong(), buf.readUtf()));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public record RfbFramePayload(long sessionId, int x, int y, int width, int height, byte[] pixels)
             implements CustomPacketPayload {
         public static final Type<RfbFramePayload> TYPE = new Type<>(id("rfb_frame"));
@@ -70,6 +85,14 @@ public final class ModNetworking {
             return TYPE;
         }
     }
+
+    @FunctionalInterface
+    public interface OpenGuiHandler {
+        void handle(OpenGuiPayload payload);
+    }
+
+    public static volatile OpenGuiHandler openGuiHandler = payload -> {
+    };
 
     private ModNetworking() {
     }
@@ -92,5 +115,7 @@ public final class ModNetworking {
         registrar.playBidirectional(RfbFramePayload.TYPE, RfbFramePayload.STREAM_CODEC, (payload, context) -> {
         }, (payload, context) -> {
         });
+        registrar.playToClient(OpenGuiPayload.TYPE, OpenGuiPayload.STREAM_CODEC, (payload, context) ->
+                context.enqueueWork(() -> openGuiHandler.handle(payload)));
     }
 }

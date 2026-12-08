@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "wiredworld:block/monitor_cable"
-  }
+  "parent": "wiredworld:block/monitor_cable_core"
 }
