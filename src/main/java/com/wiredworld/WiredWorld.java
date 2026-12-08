@@ -19,8 +19,8 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 //? if <26.1 {
-import net.neoforged.neoforge.energy.IEnergyStorage;
-//?}
+/*import net.neoforged.neoforge.energy.IEnergyStorage;
+*///?}
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -107,7 +107,7 @@ public final class WiredWorld {
         });
     }
     //?} else {
-    private static void registerCapabilities(IEventBus modBus) {
+    /*private static void registerCapabilities(IEventBus modBus) {
         IEnergyStorage dummy = new IEnergyStorage() {
             @Override
             public int receiveEnergy(int toReceive, boolean simulate) {
@@ -151,7 +151,7 @@ public final class WiredWorld {
                     (level, pos, state, blockEntity, side) -> dummy, blocks);
         });
     }
-    //?}
+    *///?}
 
     /** Engine adapter: docker-java on servers, mock when the system property is set. */
     public static synchronized DockerEngineAdapter engineAdapter() {

@@ -5,9 +5,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 //?} else {
-import net.minecraft.core.HolderLookup;
+/*import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-//?}
+*///?}
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -55,7 +55,7 @@ public class SwitchBlockEntity extends BlockEntity {
         }
     }
     //?} else {
-    @Override
+    /*@Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         CompoundTag table = new CompoundTag();
@@ -72,5 +72,5 @@ public class SwitchBlockEntity extends BlockEntity {
             lastMacTable.put(key, table.getString(key));
         }
     }
-    //?}
+    *///?}
 }

@@ -47,8 +47,8 @@ public final class ModErrorReporter {
             //? if >=26.1 {
             if (player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
             //?} else {
-            if (player.hasPermissions(2)) {
-            //?}
+            /*if (player.hasPermissions(2)) {
+            *///?}
                 player.sendSystemMessage(message);
             }
         }
