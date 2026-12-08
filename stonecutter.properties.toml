@@ -1,0 +1,16 @@
+# Centralized Stonecutter properties, see https://stonecutter.kikugie.dev/wiki/config/properties
+mod.id = "wiredworld"
+mod.name = "WiredWorld"
+mod.license = "0BSD"
+mod.version = "1.0.0"
+mod.group = "com.wiredworld"
+
+["1.21.1"]
+mod.mc_compat = "[1.21.1]"
+mod.mc_releases = ["1.21", "1.21.1"]
+deps.neo_loader = "21.1.268"
+
+["26.3"]
+mod.mc_compat = "[26.3, 26.4)"
+mod.mc_releases = ["26.3"]
+deps.neo_loader = "26.3.0.119"
