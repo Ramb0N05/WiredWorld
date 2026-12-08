@@ -1,0 +1,20 @@
+{
+  "computer_fan": {
+    "subtitle": "subtitles.wiredworld.computer_fan",
+    "sounds": [
+      {
+        "name": "wiredworld:computer_fan",
+        "stream": false
+      }
+    ]
+  },
+  "modem_handshake": {
+    "subtitle": "subtitles.wiredworld.modem_handshake",
+    "sounds": [
+      {
+        "name": "wiredworld:modem_handshake",
+        "stream": false
+      }
+    ]
+  }
+}

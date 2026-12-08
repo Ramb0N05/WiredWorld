@@ -10,6 +10,7 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 description = "Real Docker container systems inside Minecraft: computers, routers, switches, modems, monitors and PoE power over network cables."
 authors = "Ramb0N05"
+logoFile = "icon.png"
 
 [[dependencies."${mod_id}"]]
 modId = "neoforge"

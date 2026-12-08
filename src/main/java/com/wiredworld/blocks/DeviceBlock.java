@@ -1,10 +1,16 @@
 package com.wiredworld.blocks;
 
 import com.mojang.serialization.MapCodec;
+import com.wiredworld.ModSounds;
 import com.wiredworld.WiredWorld;
 import com.wiredworld.core.DeviceRole;
+import com.wiredworld.network.ModNetworking;
 import com.wiredworld.network.NetworkSimulationManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -13,6 +19,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import java.util.UUID;
@@ -57,6 +65,29 @@ public class DeviceBlock extends Block implements EntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new DeviceBlockEntity(pos, state);
+    }
+
+    /** Right click opens the device GUI on the client; the modem plays its handshake sound. */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+                                                BlockHitResult hit) {
+        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+            PacketDistributor.sendToPlayer(serverPlayer,
+                    new ModNetworking.OpenGuiPayload(pos.asLong(), screenId()));
+            if (role == DeviceRole.MODEM) {
+                level.playSound(null, pos, ModSounds.MODEM_HANDSHAKE.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
+            }
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    private String screenId() {
+        return switch (role) {
+            case COMPUTER -> "computer";
+            case ROUTER -> "router";
+            case MODEM -> "modem";
+            case BROWSER, ADMIN_BROWSER -> "browser";
+        };
     }
 
     @Override
