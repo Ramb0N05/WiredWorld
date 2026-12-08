@@ -56,7 +56,7 @@ public final class WiredWorldCommonConfig {
     public WiredWorldCommonConfig(ModConfigSpec.Builder builder) {
         builder.push("docker");
         dockerEndpoint = builder
-                .comment("Docker engine endpoint; unix://, tcp:// or npipe:// (REQ-DOC-02)")
+                .comment("Docker engine endpoint; unix://, tcp:// or npipe://")
                 .define("endpoint", defaultEndpoint());
         dockerConnectTimeoutMs = builder.defineInRange("connectTimeoutMs", 5000, 100, 600000);
         dockerRequestTimeoutMs = builder.defineInRange("requestTimeoutMs", 30000, 100, 3600000);
@@ -65,7 +65,7 @@ public final class WiredWorldCommonConfig {
 
         builder.push("network");
         supernet = builder
-                .comment("Supernet for all logical networks; must be a /16 (REQ-NET-02)")
+                .comment("Supernet for all logical networks; must be a /16")
                 .define("supernet", AddressModel.DEFAULT_SUPERNET);
         builder.pop();
 

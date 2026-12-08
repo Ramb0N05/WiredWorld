@@ -2,7 +2,7 @@ package com.wiredworld.config;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-/** CLIENT config: config/wiredworld-client.toml with GUI preferences (REQ-CFG-01). */
+/** CLIENT config: config/wiredworld-client.toml with GUI preferences. */
 public final class WiredWorldClientConfig {
 
     public final ModConfigSpec spec;
@@ -18,7 +18,7 @@ public final class WiredWorldClientConfig {
         builder.pop();
         builder.push("gui");
         showSimulationHint = builder
-                .comment("Show the hint that the simulation only runs with the full variant (REQ-GUI-08)")
+                .comment("Show the hint that the simulation only runs with the full variant")
                 .define("showSimulationHint", true);
         builder.pop();
         spec = builder.build();
