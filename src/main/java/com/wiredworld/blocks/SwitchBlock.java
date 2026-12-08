@@ -86,13 +86,11 @@ public class SwitchBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        super.onRemove(state, level, pos, newState, movedByPiston);
-        if (!level.isClientSide() && !state.is(newState.getBlock())) {
-            for (Direction.Axis axis : Direction.Axis.values()) {
-                updateMultiblock(level, pos.relative(axis, 1));
-                updateMultiblock(level, pos.relative(axis, -1));
-            }
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        for (Direction.Axis axis : Direction.Axis.values()) {
+            updateMultiblock(level, pos.relative(axis, 1));
+            updateMultiblock(level, pos.relative(axis, -1));
         }
     }
 
