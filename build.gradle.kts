@@ -8,8 +8,10 @@ plugins {
     idea
 }
 
-tasks.named<Wrapper>("wrapper") {
-    distributionType = Wrapper.DistributionType.BIN
+if (project == rootProject) {
+    tasks.named<Wrapper>("wrapper") {
+        distributionType = Wrapper.DistributionType.BIN
+    }
 }
 
 val mod_id: String = property("mod_id") as String
