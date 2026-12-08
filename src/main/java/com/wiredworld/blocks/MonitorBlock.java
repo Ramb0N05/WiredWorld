@@ -2,7 +2,7 @@ package com.wiredworld.blocks;
 
 //? if <26.1 {
 import com.mojang.serialization.MapCodec;
-//? }
+//?}
 
 import com.wiredworld.network.ModNetworking;
 import net.minecraft.core.BlockPos;
@@ -34,7 +34,7 @@ public class MonitorBlock extends HorizontalDirectionalBlock implements EntityBl
 
 //? if <26.1 {
     public static final MapCodec<MonitorBlock> CODEC = simpleCodec(MonitorBlock::new);
-//? }
+//?}
 
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -56,7 +56,7 @@ public class MonitorBlock extends HorizontalDirectionalBlock implements EntityBl
     protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return CODEC;
     }
-    //? }
+    //?}
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

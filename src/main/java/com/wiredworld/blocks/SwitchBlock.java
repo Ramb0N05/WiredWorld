@@ -2,7 +2,7 @@ package com.wiredworld.blocks;
 
 //? if <26.1 {
 import com.mojang.serialization.MapCodec;
-//? }
+//?}
 
 import com.wiredworld.network.ModNetworking;
 import net.minecraft.core.BlockPos;
@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 //? if >=26.1 {
 import net.minecraft.world.level.redstone.Orientation;
-//? }
+//?}
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -43,7 +43,7 @@ public class SwitchBlock extends Block implements EntityBlock {
 
 //? if <26.1 {
     public static final MapCodec<SwitchBlock> CODEC = simpleCodec(props -> new SwitchBlock(props, false));
-//? }
+//?}
 
 
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
@@ -71,7 +71,7 @@ public class SwitchBlock extends Block implements EntityBlock {
     protected MapCodec<? extends Block> codec() {
         return CODEC;
     }
-    //? }
+    //?}
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -111,7 +111,7 @@ public class SwitchBlock extends Block implements EntityBlock {
             updateMultiblock(level, pos.relative(axis, -1));
         }
     }
-    //? } else {
+    //?} else {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         super.onRemove(state, level, pos, newState, movedByPiston);
@@ -122,7 +122,7 @@ public class SwitchBlock extends Block implements EntityBlock {
             }
         }
     }
-    //? }
+    //?}
 
     //? if >=26.1 {
     @Override
@@ -133,7 +133,7 @@ public class SwitchBlock extends Block implements EntityBlock {
             updateMultiblock(level, pos);
         }
     }
-    //? } else {
+    //?} else {
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
                                    BlockPos neighborPos, boolean movedByPiston) {
@@ -142,7 +142,7 @@ public class SwitchBlock extends Block implements EntityBlock {
             updateMultiblock(level, pos);
         }
     }
-    //? }
+    //?}
 
     /**
      * Forms or extends the switch multiblock (REQ-BLK-04/05): contiguous same-variant

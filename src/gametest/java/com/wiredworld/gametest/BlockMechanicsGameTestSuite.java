@@ -8,16 +8,16 @@ import com.wiredworld.blocks.SwitchBlock;
 import net.minecraft.core.BlockPos;
 //? if <26.1 {
 import net.minecraft.gametest.framework.GameTest;
-//? }
+//?}
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 //? if >=26.1 {
 import net.neoforged.neoforge.registries.RegisterEvent;
-//? } else {
+//?} else {
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-//? }
+//?}
 
 /**
  * Block mechanics GameTest suite (REQ-TST-04): placement, cable adjacency,
@@ -26,7 +26,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //? if <26.1 {
 @GameTestHolder("wiredworld")
 @PrefixGameTestTemplate(false)
-//? }
+//?}
 public final class BlockMechanicsGameTestSuite {
 
     private BlockMechanicsGameTestSuite() {
@@ -46,15 +46,15 @@ public final class BlockMechanicsGameTestSuite {
         GameTestSupport263.registerFunction(event, "switch_multiblock_state", BlockMechanicsGameTestSuite::switchMultiblockState);
         GameTestSupport263.registerFunction(event, "monitor_properties", BlockMechanicsGameTestSuite::monitorProperties);
     }
-    //? } else {
+    //?} else {
     public static void register(RegisterGameTestsEvent event) {
         event.register(BlockMechanicsGameTestSuite.class);
     }
-    //? }
+    //?}
 
     //? if <26.1 {
     @GameTest(template = "empty3x3x3")
-    //? }
+    //?}
     public static void cableAdjacency(GameTestHelper helper) {
         BlockPos cable = new BlockPos(1, 1, 1);
         BlockPos device = new BlockPos(2, 1, 1);
@@ -68,7 +68,7 @@ public final class BlockMechanicsGameTestSuite {
 
     //? if <26.1 {
     @GameTest(template = "empty3x3x3")
-    //? }
+    //?}
     public static void deviceStateProperties(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, ModBlocks.COMPUTER.get());
@@ -81,7 +81,7 @@ public final class BlockMechanicsGameTestSuite {
 
     //? if <26.1 {
     @GameTest(template = "empty3x3x3")
-    //? }
+    //?}
     public static void switchMultiblockState(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, ModBlocks.SWITCH.get());
@@ -93,7 +93,7 @@ public final class BlockMechanicsGameTestSuite {
 
     //? if <26.1 {
     @GameTest(template = "empty3x3x3")
-    //? }
+    //?}
     public static void monitorProperties(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, ModBlocks.MONITOR.get());

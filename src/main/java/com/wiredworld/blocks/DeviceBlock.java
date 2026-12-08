@@ -2,7 +2,7 @@ package com.wiredworld.blocks;
 
 //? if <26.1 {
 import com.mojang.serialization.MapCodec;
-//? }
+//?}
 
 import com.wiredworld.ModSounds;
 import com.wiredworld.WiredWorld;
@@ -42,7 +42,7 @@ public class DeviceBlock extends Block implements EntityBlock {
 
 //? if <26.1 {
     public static final MapCodec<DeviceBlock> CODEC = simpleCodec(props -> new DeviceBlock(props, DeviceRole.COMPUTER));
-//? }
+//?}
 
 
     private final DeviceRole role;
@@ -64,7 +64,7 @@ public class DeviceBlock extends Block implements EntityBlock {
     protected MapCodec<? extends Block> codec() {
         return CODEC;
     }
-    //? }
+    //?}
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -120,7 +120,7 @@ public class DeviceBlock extends Block implements EntityBlock {
                 .unregisterDevice(pos.asLong());
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
-    //? } else {
+    //?} else {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!level.isClientSide() && !state.is(newState.getBlock()) && ServerLifecycleHooks.getCurrentServer() != null) {
@@ -129,5 +129,5 @@ public class DeviceBlock extends Block implements EntityBlock {
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
-    //? }
+    //?}
 }

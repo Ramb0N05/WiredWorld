@@ -20,14 +20,14 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 //? if <26.1 {
 import net.neoforged.neoforge.energy.IEnergyStorage;
-//? }
+//?}
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 //? if >=26.1 {
 import net.neoforged.neoforge.transfer.energy.EmptyEnergyHandler;
-//? }
+//?}
 
 /**
  * Main mod class of WiredWorld (modid wiredworld). Registers blocks, items,
@@ -78,7 +78,7 @@ public final class WiredWorld {
                 }
             }
         });
-        //? }
+        //?}
 
         registerCapabilities(modBus);
 
@@ -106,7 +106,7 @@ public final class WiredWorld {
                     (level, pos, state, blockEntity, side) -> EmptyEnergyHandler.INSTANCE, blocks);
         });
     }
-    //? } else {
+    //?} else {
     private static void registerCapabilities(IEventBus modBus) {
         IEnergyStorage dummy = new IEnergyStorage() {
             @Override
@@ -151,7 +151,7 @@ public final class WiredWorld {
                     (level, pos, state, blockEntity, side) -> dummy, blocks);
         });
     }
-    //? }
+    //?}
 
     /** Engine adapter: docker-java on servers, mock when the system property is set. */
     public static synchronized DockerEngineAdapter engineAdapter() {

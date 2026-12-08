@@ -21,16 +21,16 @@ public final class WiredWorldConfig {
         common = new WiredWorldCommonConfig(new ModConfigSpec.Builder());
         //? if >=26.1 {
         container.registerConfig(ModConfig.Type.LOCAL, common.spec, "wiredworld-common.toml");
-        //? } else {
+        //?} else {
         container.registerConfig(ModConfig.Type.COMMON, common.spec, "wiredworld-common.toml");
-        //? }
+        //?}
         client = new WiredWorldClientConfig(new ModConfigSpec.Builder());
         container.registerConfig(ModConfig.Type.CLIENT, client.spec, "wiredworld-client.toml");
         server = new WiredWorldServerConfig(new ModConfigSpec.Builder());
         //? if >=26.1 {
         container.registerConfig(ModConfig.Type.LOCAL, server.spec, "wiredworld-server.toml");
-        //? } else {
+        //?} else {
         container.registerConfig(ModConfig.Type.SERVER, server.spec, "wiredworld-server.toml");
-        //? }
+        //?}
     }
 }

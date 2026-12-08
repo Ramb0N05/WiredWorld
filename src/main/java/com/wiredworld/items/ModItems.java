@@ -2,14 +2,14 @@ package com.wiredworld.items;
 
 //? if <26.1 {
 import net.minecraft.core.registries.Registries;
-//? }
+//?}
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 //? if >=26.1 {
 import net.neoforged.neoforge.registries.DeferredItem;
-//? } else {
+//?} else {
 import net.neoforged.neoforge.registries.DeferredHolder;
-//? }
+//?}
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
@@ -26,7 +26,7 @@ public final class ModItems {
             ITEMS.registerSimpleItem("copper_coil", p -> p);
     public static final DeferredItem<Item> CIRCUIT_BOARD =
             ITEMS.registerSimpleItem("circuit_board", p -> p);
-    //? } else {
+    //?} else {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(Registries.ITEM, "wiredworld");
 
@@ -34,7 +34,7 @@ public final class ModItems {
             ITEMS.register("copper_coil", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, ? extends Item> CIRCUIT_BOARD =
             ITEMS.register("circuit_board", () -> new Item(new Item.Properties()));
-    //? }
+    //?}
 
     public static void register(IEventBus bus) {
         ITEMS.register(bus);

@@ -2,7 +2,7 @@ package com.wiredworld.blocks;
 
 //? if <26.1 {
 import com.mojang.serialization.MapCodec;
-//? }
+//?}
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -19,7 +19,7 @@ public class PoeInjectorBlock extends Block {
 
 //? if <26.1 {
     public static final MapCodec<PoeInjectorBlock> CODEC = simpleCodec(PoeInjectorBlock::new);
-//? }
+//?}
 
     public static final BooleanProperty POWERED = BooleanProperty.create("powered");
 
@@ -34,7 +34,7 @@ public class PoeInjectorBlock extends Block {
     protected MapCodec<? extends Block> codec() {
         return CODEC;
     }
-    //? }
+    //?}
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
