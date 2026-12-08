@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerPlayer;
 //? if >=26.1 {
 import net.minecraft.server.permissions.Permissions;
 //?}
-import net.minecraft.server.permissions.Permissions;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
