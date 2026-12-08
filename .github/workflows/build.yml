@@ -15,13 +15,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Stonecutter 0.10 requires JVM 25 to run Gradle; the Java 21 toolchain
+        # for MC 1.21.1 is resolved automatically via the foojay resolver.
         mc: ["1.21.1", "26.3"]
-        java: ["21", "25"]
-        include:
-          - mc: "1.21.1"
-            java: "21"
-          - mc: "26.3"
-            java: "25"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -32,7 +28,7 @@ jobs:
       - name: Setup JDK
         uses: actions/setup-java@v4
         with:
-          java-version: ${{ matrix.java }}
+          java-version: "25"
           distribution: temurin
 
       - name: Setup Gradle
