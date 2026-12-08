@@ -4,7 +4,11 @@ import com.wiredworld.WiredWorld;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+//? if >=26.1 {
 import net.minecraft.resources.Identifier;
+//? } else {
+import net.minecraft.resources.ResourceLocation;
+//? }
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -97,9 +101,15 @@ public final class ModNetworking {
     private ModNetworking() {
     }
 
+    //? if >=26.1 {
     private static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(WiredWorld.MOD_ID, path);
     }
+    //? } else {
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(WiredWorld.MOD_ID, path);
+    }
+    //? }
 
     public static void register(IEventBus modBus) {
         modBus.addListener(ModNetworking::onRegisterPayloads);
@@ -109,12 +119,19 @@ public final class ModNetworking {
         PayloadRegistrar registrar = event.registrar(WiredWorld.MOD_ID);
         registrar.playToServer(GuiActionPayload.TYPE, GuiActionPayload.STREAM_CODEC, (payload, context) -> {
         });
+        //? if >=26.1 {
         registrar.playBidirectional(TerminalIoPayload.TYPE, TerminalIoPayload.STREAM_CODEC, (payload, context) -> {
         }, (payload, context) -> {
         });
         registrar.playBidirectional(RfbFramePayload.TYPE, RfbFramePayload.STREAM_CODEC, (payload, context) -> {
         }, (payload, context) -> {
         });
+        //? } else {
+        registrar.playBidirectional(TerminalIoPayload.TYPE, TerminalIoPayload.STREAM_CODEC, (payload, context) -> {
+        });
+        registrar.playBidirectional(RfbFramePayload.TYPE, RfbFramePayload.STREAM_CODEC, (payload, context) -> {
+        });
+        //? }
         registrar.playToClient(OpenGuiPayload.TYPE, OpenGuiPayload.STREAM_CODEC, (payload, context) ->
                 context.enqueueWork(() -> openGuiHandler.handle(payload)));
     }

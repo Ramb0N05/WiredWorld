@@ -1,8 +1,13 @@
 package com.wiredworld.blocks;
 
 import net.minecraft.core.BlockPos;
+//? if >=26.1 {
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+//? } else {
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+//? }
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -42,6 +47,7 @@ public class MonitorBlockEntity extends BlockEntity {
         return scaling;
     }
 
+    //? if >=26.1 {
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
@@ -59,4 +65,23 @@ public class MonitorBlockEntity extends BlockEntity {
         imageName = in.getString("imageName").orElse("");
         scaling = in.getString("scaling").orElse("");
     }
+    //? } else {
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putString("mode", mode);
+        tag.putInt("vncPort", vncPort);
+        tag.putString("imageName", imageName);
+        tag.putString("scaling", scaling);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        mode = tag.getString("mode");
+        vncPort = tag.getInt("vncPort");
+        imageName = tag.getString("imageName");
+        scaling = tag.getString("scaling");
+    }
+    //? }
 }

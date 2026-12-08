@@ -1,5 +1,7 @@
 package com.wiredworld.gametest;
 
+//? if >=26.1 {
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
@@ -38,3 +40,4 @@ public final class GameTestSupport263 {
                 new TestData<>(env, Identifier.fromNamespaceAndPath("wiredworld", "empty3x3x3"), 100, 0, true));
     }
 }
+//? }

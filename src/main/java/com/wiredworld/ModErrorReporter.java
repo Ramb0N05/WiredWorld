@@ -4,6 +4,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+//? if >=26.1 {
+import net.minecraft.server.permissions.Permissions;
+//? }
 import net.minecraft.server.permissions.Permissions;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -41,7 +44,11 @@ public final class ModErrorReporter {
         Component message = Component.literal("[WiredWorld] " + context + ": " + t)
                 .withStyle(ChatFormatting.RED);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            //? if >=26.1 {
             if (player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+            //? } else {
+            if (player.hasPermissions(2)) {
+            //? }
                 player.sendSystemMessage(message);
             }
         }

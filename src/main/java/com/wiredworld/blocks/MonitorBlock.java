@@ -1,5 +1,9 @@
 package com.wiredworld.blocks;
 
+//? if <26.1 {
+import com.mojang.serialization.MapCodec;
+//? }
+
 import com.wiredworld.network.ModNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,6 +32,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public class MonitorBlock extends HorizontalDirectionalBlock implements EntityBlock {
 
+//? if <26.1 {
+    public static final MapCodec<MonitorBlock> CODEC = simpleCodec(MonitorBlock::new);
+//? }
+
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final IntegerProperty WIDTH = IntegerProperty.create("width", 1, 8);
@@ -42,6 +50,13 @@ public class MonitorBlock extends HorizontalDirectionalBlock implements EntityBl
                 .setValue(COLUMN, 0).setValue(ROW, 0));
     }
 
+
+    //? if <26.1 {
+    @Override
+    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return CODEC;
+    }
+    //? }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

@@ -10,7 +10,7 @@ class DualBranchBuildTest {
 
     @Test
     void bothArtifactsPerBranch() throws Exception {
-        String buildGradle = Files.readString(Path.of("build.gradle"));
+        String buildGradle = Files.readString(Path.of("build.gradle.kts"));
         assertTrue(buildGradle.contains("sourceSets {"), "source sets must be declared");
         assertTrue(buildGradle.contains("client"), "client source set must produce the client artifact");
         String gradleProps = Files.readString(Path.of("gradle.properties"));

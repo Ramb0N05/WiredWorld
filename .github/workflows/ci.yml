@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [mc/1.21.1, mc/26.3]
+    branches: [main]
   pull_request:
-    branches: [mc/1.21.1, mc/26.3]
+    branches: [main]
 
 jobs:
   build-and-test:
@@ -12,23 +12,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        branch: [mc/1.21.1, mc/26.3]
-        java: [21, 25]
+        # Single branch main, one matrix entry per supported Minecraft version.
+        # Local equivalent: ./gradlew build test runData && ./gradlew runGameTestServer
+        mc: ["1.21.1", "26.3"]
+        java: ["21", "25"]
         include:
-          - branch: mc/1.21.1
-            java: 21
-          - branch: mc/26.3
-            java: 25
+          - mc: "1.21.1"
+            java: "21"
+          - mc: "26.3"
+            java: "25"
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ matrix.branch }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build, unit tests, datagen diff gate
-        run: ./gradlew build test runData
-      - name: GameTests with mock adapter
-        run: ./gradlew runGameTestServer
+      - name: Build, unit tests, datagen diff gate (MC ${{ matrix.mc }})
+        run: ./gradlew ":${{ matrix.mc }}:build" ":${{ matrix.mc }}:test" ":${{ matrix.mc }}:runData"
+      - name: GameTests with mock adapter (MC ${{ matrix.mc }})
+        run: ./gradlew ":${{ matrix.mc }}:runGameTestServer"

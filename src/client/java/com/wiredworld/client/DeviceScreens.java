@@ -1,6 +1,10 @@
 package com.wiredworld.client;
 
+//? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? } else {
+import net.minecraft.client.gui.GuiGraphics;
+//? }
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -36,6 +40,7 @@ public final class DeviceScreens {
                     b -> onClose()).bounds(width / 2 - 50, height - 30, 100, 20).build());
         }
 
+        //? if >=26.1 {
         @Override
         public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             super.extractRenderState(graphics, mouseX, mouseY, partialTick);
@@ -43,6 +48,15 @@ public final class DeviceScreens {
             Component hint = Component.translatable("gui.wiredworld.simulation_hint");
             graphics.text(font, hint, width / 2 - font.width(hint) / 2, height - 44, 0xFFAA00);
         }
+        //? } else {
+        @Override
+        public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            super.render(graphics, mouseX, mouseY, partialTick);
+            graphics.drawCenteredString(font, titleKey, width / 2, 12, 0xFFFFFF);
+            graphics.drawCenteredString(font,
+                    Component.translatable("gui.wiredworld.simulation_hint"), width / 2, height - 44, 0xFFAA00);
+        }
+        //? }
     }
 
     public static class ComputerScreen extends DeviceScreenBase {

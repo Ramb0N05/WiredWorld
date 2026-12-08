@@ -1,8 +1,13 @@
 package com.wiredworld.blocks;
 
 import net.minecraft.core.BlockPos;
+//? if >=26.1 {
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+//? } else {
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+//? }
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -90,6 +95,7 @@ public class DeviceBlockEntity extends BlockEntity {
         return staticRoutes;
     }
 
+    //? if >=26.1 {
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
@@ -138,4 +144,54 @@ public class DeviceBlockEntity extends BlockEntity {
             }
         }
     }
+    //? } else {
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putInt("networkId", networkId);
+        tag.putInt("deviceId", deviceId);
+        if (identity != null) {
+            tag.putUUID("identity", identity);
+        }
+        tag.putString("imageOverride", imageOverride);
+        tag.putString("profile", profile);
+        tag.putLong("cpuLimit", cpuLimit);
+        tag.putLong("memoryMb", memoryMb);
+        tag.putLong("pidsLimit", pidsLimit);
+        tag.putString("volumes", String.join(";", volumeMounts));
+        tag.putString("nics", String.join(";", nics));
+        tag.putString("staticRoutes", String.join(";", staticRoutes));
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        networkId = tag.getInt("networkId");
+        deviceId = tag.getInt("deviceId");
+        identity = tag.hasUUID("identity") ? tag.getUUID("identity") : null;
+        imageOverride = tag.getString("imageOverride");
+        profile = tag.getString("profile");
+        cpuLimit = tag.getLong("cpuLimit");
+        memoryMb = tag.getLong("memoryMb");
+        pidsLimit = tag.getLong("pidsLimit");
+        volumeMounts.clear();
+        for (String s : tag.getString("volumes").split(";")) {
+            if (!s.isEmpty()) {
+                volumeMounts.add(s);
+            }
+        }
+        nics.clear();
+        for (String s : tag.getString("nics").split(";")) {
+            if (!s.isEmpty()) {
+                nics.add(s);
+            }
+        }
+        staticRoutes.clear();
+        for (String s : tag.getString("staticRoutes").split(";")) {
+            if (!s.isEmpty()) {
+                staticRoutes.add(s);
+            }
+        }
+    }
+    //? }
 }

@@ -10,7 +10,7 @@ class CoreCoverageGateTest {
 
     @Test
     void jacocoGateConfigured() throws Exception {
-        String buildGradle = Files.readString(Path.of("build.gradle"));
+        String buildGradle = Files.readString(Path.of("build.gradle.kts"));
         assertTrue(buildGradle.contains("jacoco"), "jacoco plugin must be applied");
         assertTrue(buildGradle.contains("jacocoTestCoverageVerification"), "a coverage verification gate must exist");
     }

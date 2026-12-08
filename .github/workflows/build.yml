@@ -2,9 +2,9 @@ name: Build
 
 on:
   push:
-    branches: [mc/1.21.1, mc/26.3]
+    branches: [main]
   pull_request:
-    branches: [mc/1.21.1, mc/26.3]
+    branches: [main]
 
 permissions:
   contents: write
@@ -15,16 +15,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        mc: ["1.21.1", "26.3"]
+        java: ["21", "25"]
         include:
-          - branch: mc/1.21.1
-            java: 21
-          - branch: mc/26.3
-            java: 25
+          - mc: "1.21.1"
+            java: "21"
+          - mc: "26.3"
+            java: "25"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ matrix.branch }}
           fetch-depth: 0
           fetch-tags: true
 
@@ -37,38 +38,37 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build with Gradle
-        run: ./gradlew build
+      - name: Build with Gradle (MC ${{ matrix.mc }})
+        run: ./gradlew ":${{ matrix.mc }}:buildAndCollect"
 
       - name: Upload jar artifact
         uses: actions/upload-artifact@v4
         with:
-          name: wiredworld-jar-java${{ matrix.java }}
-          path: build/libs/wiredworld-*.jar
+          name: wiredworld-jar-mc${{ matrix.mc }}
+          path: versions/${{ matrix.mc }}/build/libs/1.0.0/wiredworld*.jar
 
-      - name: Publish version tag and release with jar
-        if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', matrix.branch)
+      - name: Publish version tag and release with jars
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
           TAG="v${VERSION}"
-          BRANCH="${{ matrix.branch }}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git tag -f "$TAG" HEAD
           git push -f origin "refs/tags/$TAG"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "WiredWorld ${VERSION} (${BRANCH}), commit ${GITHUB_SHA}"
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "WiredWorld ${VERSION}, commit ${GITHUB_SHA}"
           else
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "WiredWorld ${VERSION} (${BRANCH}), commit ${GITHUB_SHA}"
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "WiredWorld ${VERSION}, commit ${GITHUB_SHA}"
           fi
-          for jar in build/libs/wiredworld-*.jar; do
+          for jar in versions/${{ matrix.mc }}/build/libs/${VERSION}/wiredworld*.jar; do
             name="$(basename "$jar")"
-            for asset_id in $(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq ".assets[] | select(.name==\"$name\") | .id"); do
+            for asset_id in $(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq ".assets[] | select(.name==\\"$name\\") | .id"); do
               gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$asset_id" >/dev/null
             done
             gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" "$jar"
           done
-          echo "Published tag $TAG and release with jar for $BRANCH"
+          echo "Published tag $TAG and release asset $name"

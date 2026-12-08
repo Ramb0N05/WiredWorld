@@ -1,8 +1,13 @@
 package com.wiredworld.blocks;
 
 import net.minecraft.core.BlockPos;
+//? if >=26.1 {
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+//? } else {
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+//? }
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -26,6 +31,7 @@ public class SwitchBlockEntity extends BlockEntity {
         return lastMacTable;
     }
 
+    //? if >=26.1 {
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
@@ -48,4 +54,23 @@ public class SwitchBlockEntity extends BlockEntity {
             }
         }
     }
+    //? } else {
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        CompoundTag table = new CompoundTag();
+        lastMacTable.forEach(table::putString);
+        tag.put("macTable", table);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        lastMacTable.clear();
+        CompoundTag table = tag.getCompound("macTable");
+        for (String key : table.getAllKeys()) {
+            lastMacTable.put(key, table.getString(key));
+        }
+    }
+    //? }
 }

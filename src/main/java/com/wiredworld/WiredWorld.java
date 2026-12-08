@@ -18,11 +18,16 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
+//? if <26.1 {
+import net.neoforged.neoforge.energy.IEnergyStorage;
+//? }
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+//? if >=26.1 {
 import net.neoforged.neoforge.transfer.energy.EmptyEnergyHandler;
+//? }
 
 /**
  * Main mod class of WiredWorld (modid wiredworld). Registers blocks, items,
@@ -59,6 +64,7 @@ public final class WiredWorld {
             }
         });
 
+        //? if >=26.1 {
         modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent event) -> {
             for (String suite : new String[]{"BlockMechanicsGameTestSuite", "SimulationGameTestSuite"}) {
                 try {
@@ -72,6 +78,7 @@ public final class WiredWorld {
                 }
             }
         });
+        //? }
 
         registerCapabilities(modBus);
 
@@ -85,6 +92,7 @@ public final class WiredWorld {
      * universal cables recognize them as acceptors and visually connect
      * (soft compat, no Mekanism dependency). The handler accepts nothing.
      */
+    //? if >=26.1 {
     private static void registerCapabilities(IEventBus modBus) {
         modBus.addListener((RegisterCapabilitiesEvent event) -> {
             Block[] blocks = {
@@ -98,6 +106,52 @@ public final class WiredWorld {
                     (level, pos, state, blockEntity, side) -> EmptyEnergyHandler.INSTANCE, blocks);
         });
     }
+    //? } else {
+    private static void registerCapabilities(IEventBus modBus) {
+        IEnergyStorage dummy = new IEnergyStorage() {
+            @Override
+            public int receiveEnergy(int toReceive, boolean simulate) {
+                return 0;
+            }
+
+            @Override
+            public int extractEnergy(int toExtract, boolean simulate) {
+                return 0;
+            }
+
+            @Override
+            public int getEnergyStored() {
+                return 0;
+            }
+
+            @Override
+            public int getMaxEnergyStored() {
+                return 0;
+            }
+
+            @Override
+            public boolean canExtract() {
+                return false;
+            }
+
+            @Override
+            public boolean canReceive() {
+                return false;
+            }
+        };
+        modBus.addListener((RegisterCapabilitiesEvent event) -> {
+            Block[] blocks = {
+                    ModBlocks.COMPUTER.get(), ModBlocks.ROUTER.get(), ModBlocks.SWITCH.get(),
+                    ModBlocks.MODEM.get(), ModBlocks.NETWORK_CABLE.get(), ModBlocks.BROWSER_COMPUTER.get(),
+                    ModBlocks.ADMIN_BROWSER_COMPUTER.get(), ModBlocks.POE_INJECTOR.get(),
+                    ModBlocks.POE_SWITCH.get(), ModBlocks.POE_EXTRACTOR.get(), ModBlocks.MONITOR.get(),
+                    ModBlocks.MONITOR_CABLE.get()
+            };
+            event.registerBlock(Capabilities.EnergyStorage.BLOCK,
+                    (level, pos, state, blockEntity, side) -> dummy, blocks);
+        });
+    }
+    //? }
 
     /** Engine adapter: docker-java on servers, mock when the system property is set. */
     public static synchronized DockerEngineAdapter engineAdapter() {

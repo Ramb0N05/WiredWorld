@@ -1,5 +1,9 @@
 package com.wiredworld.blocks;
 
+//? if <26.1 {
+import com.mojang.serialization.MapCodec;
+//? }
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -18,6 +22,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class MonitorCableBlock extends Block {
 
+//? if <26.1 {
+    public static final MapCodec<MonitorCableBlock> CODEC = simpleCodec(MonitorCableBlock::new);
+//? }
+
 
     public MonitorCableBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -27,6 +35,13 @@ public class MonitorCableBlock extends Block {
                 .setValue(CableBlock.UP, false).setValue(CableBlock.DOWN, false));
     }
 
+
+    //? if <26.1 {
+    @Override
+    protected MapCodec<? extends Block> codec() {
+        return CODEC;
+    }
+    //? }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -45,6 +60,7 @@ public class MonitorCableBlock extends Block {
         return CableBlock.CABLE_SHAPE;
     }
 
+    //? if >=26.1 {
     @Override
     protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
                                      net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos,
@@ -52,4 +68,11 @@ public class MonitorCableBlock extends Block {
                                      net.minecraft.util.RandomSource random) {
         return state.setValue(CableBlock.propertyFor(direction), connectsTo(neighborState));
     }
+    //? } else {
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
+                                     LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        return state.setValue(CableBlock.propertyFor(direction), connectsTo(neighborState));
+    }
+    //? }
 }

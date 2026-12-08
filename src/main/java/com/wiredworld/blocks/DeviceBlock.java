@@ -1,5 +1,9 @@
 package com.wiredworld.blocks;
 
+//? if <26.1 {
+import com.mojang.serialization.MapCodec;
+//? }
+
 import com.wiredworld.ModSounds;
 import com.wiredworld.WiredWorld;
 import com.wiredworld.core.DeviceRole;
@@ -36,6 +40,10 @@ public class DeviceBlock extends Block implements EntityBlock {
     public static final BooleanProperty ERROR = BooleanProperty.create("error");
     public static final BooleanProperty POWERED = BooleanProperty.create("powered");
 
+//? if <26.1 {
+    public static final MapCodec<DeviceBlock> CODEC = simpleCodec(props -> new DeviceBlock(props, DeviceRole.COMPUTER));
+//? }
+
 
     private final DeviceRole role;
 
@@ -50,6 +58,13 @@ public class DeviceBlock extends Block implements EntityBlock {
         return role;
     }
 
+
+    //? if <26.1 {
+    @Override
+    protected MapCodec<? extends Block> codec() {
+        return CODEC;
+    }
+    //? }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -98,10 +113,21 @@ public class DeviceBlock extends Block implements EntityBlock {
         }
     }
 
+    //? if >=26.1 {
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
         NetworkSimulationManager.get(ServerLifecycleHooks.getCurrentServer(), WiredWorld.engineAdapter())
                 .unregisterDevice(pos.asLong());
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
+    //? } else {
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!level.isClientSide() && !state.is(newState.getBlock()) && ServerLifecycleHooks.getCurrentServer() != null) {
+            NetworkSimulationManager.get(ServerLifecycleHooks.getCurrentServer(), WiredWorld.engineAdapter())
+                    .unregisterDevice(pos.asLong());
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+    //? }
 }

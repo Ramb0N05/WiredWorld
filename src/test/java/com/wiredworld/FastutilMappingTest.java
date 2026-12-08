@@ -15,7 +15,7 @@ class FastutilMappingTest {
     void fastutilUsedButNotEmbedded() throws Exception {
         String graph = Files.readString(Path.of("src/main/java/com/wiredworld/core/CableGraph.java"));
         assertTrue(graph.contains("it.unimi.dsi.fastutil"), "core graph must use fastutil types");
-        String buildGradle = Files.readString(Path.of("build.gradle"));
-        assertFalse(buildGradle.contains("jarJar \"it.unimi.dsi:fastutil"), "fastutil must not be jarJar-embedded");
+        String buildGradle = Files.readString(Path.of("build.gradle.kts"));
+        assertFalse(buildGradle.contains("jarJar(\"it.unimi.dsi:fastutil"), "fastutil must not be jarJar-embedded");
     }
 }

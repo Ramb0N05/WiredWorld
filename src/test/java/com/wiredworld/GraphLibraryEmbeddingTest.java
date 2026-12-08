@@ -12,7 +12,7 @@ class GraphLibraryEmbeddingTest {
 
     @Test
     void jgraphtInJarJar() throws Exception {
-        String buildGradle = Files.readString(Path.of("build.gradle"));
-        assertTrue(buildGradle.contains("jarJar \"org.jgrapht:jgrapht-core:"), "jgrapht-core must be jarJar-embedded");
+        String buildGradle = Files.readString(Path.of("build.gradle.kts"));
+        assertTrue(buildGradle.contains("jarJar(\"org.jgrapht:jgrapht-core:"), "jgrapht-core must be jarJar-embedded");
     }
 }

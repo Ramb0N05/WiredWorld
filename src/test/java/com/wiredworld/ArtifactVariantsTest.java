@@ -16,7 +16,7 @@ class ArtifactVariantsTest {
     void twoArtifactsConfigured() throws Exception {
         String gradleProps = Files.readString(Path.of("gradle.properties"));
         assertTrue(gradleProps.contains("mod_id=wiredworld"), "mod id must be wiredworld");
-        String buildGradle = Files.readString(Path.of("build.gradle"));
+        String buildGradle = Files.readString(Path.of("build.gradle.kts"));
         assertTrue(buildGradle.contains("archivesName = mod_id"), "archives name must derive from mod_id");
         assertTrue(Files.exists(Path.of("src/main/templates/META-INF/neoforge.mods.toml")),
                 "neoforge.mods.toml must exist in main templates");

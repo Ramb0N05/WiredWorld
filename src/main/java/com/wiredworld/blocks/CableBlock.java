@@ -1,9 +1,17 @@
 package com.wiredworld.blocks;
 
+//? if <26.1 {
+import com.mojang.serialization.MapCodec;
+//? }
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=26.1 {
 import net.minecraft.resources.Identifier;
+//? } else {
+import net.minecraft.resources.ResourceLocation;
+//? }
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -21,6 +29,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * adjacent cable, switch, PoE, device or monitor blocks (REQ-BLK-03).
  */
 public class CableBlock extends Block {
+
+//? if <26.1 {
+    public static final MapCodec<CableBlock> CODEC = simpleCodec(CableBlock::new);
+//? }
 
 
     public static final BooleanProperty NORTH = BooleanProperty.create("north");
@@ -41,6 +53,13 @@ public class CableBlock extends Block {
     }
 
 
+    //? if <26.1 {
+    @Override
+    protected MapCodec<? extends Block> codec() {
+        return CODEC;
+    }
+    //? }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN);
@@ -58,7 +77,11 @@ public class CableBlock extends Block {
 
     /** Soft compat: also connect to Mekanism cable blocks without a hard dependency. */
     public static boolean isMekanismCable(BlockState state) {
+        //? if >=26.1 {
         Identifier key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        //? } else {
+        ResourceLocation key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        //? }
         return key.getNamespace().equals("mekanism") && key.getPath().contains("cable");
     }
 
@@ -67,6 +90,7 @@ public class CableBlock extends Block {
         return CABLE_SHAPE;
     }
 
+    //? if >=26.1 {
     @Override
     protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
                                      net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos,
@@ -74,6 +98,13 @@ public class CableBlock extends Block {
                                      net.minecraft.util.RandomSource random) {
         return state.setValue(propertyFor(direction), connectsTo(neighborState));
     }
+    //? } else {
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
+                                     LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        return state.setValue(propertyFor(direction), connectsTo(neighborState));
+    }
+    //? }
 
     public static BooleanProperty propertyFor(Direction direction) {
         return switch (direction) {

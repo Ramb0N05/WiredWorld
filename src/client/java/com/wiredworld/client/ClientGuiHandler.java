@@ -15,7 +15,11 @@ public final class ClientGuiHandler {
         if (minecraft.player == null) {
             return;
         }
+        //? if >=26.1 {
         minecraft.setScreenAndShow(screenFor(payload.screen()));
+        //? } else {
+        minecraft.setScreen(screenFor(payload.screen()));
+        //? }
     }
 
     private static Screen screenFor(String screen) {

@@ -1,7 +1,11 @@
 package com.wiredworld;
 
 import net.minecraft.core.registries.Registries;
+//? if >=26.1 {
 import net.minecraft.resources.Identifier;
+//? } else {
+import net.minecraft.resources.ResourceLocation;
+//? }
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -15,13 +19,23 @@ public final class ModSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> COMPUTER_FAN =
             SOUND_EVENTS.register("computer_fan", () -> SoundEvent.createVariableRangeEvent(
-                    Identifier.fromNamespaceAndPath(WiredWorld.MOD_ID, "computer_fan")));
+                    id("computer_fan")));
     public static final DeferredHolder<SoundEvent, SoundEvent> MODEM_HANDSHAKE =
             SOUND_EVENTS.register("modem_handshake", () -> SoundEvent.createVariableRangeEvent(
-                    Identifier.fromNamespaceAndPath(WiredWorld.MOD_ID, "modem_handshake")));
+                    id("modem_handshake")));
 
     private ModSounds() {
     }
+
+    //? if >=26.1 {
+    private static net.minecraft.resources.Identifier id(String path) {
+        return net.minecraft.resources.Identifier.fromNamespaceAndPath(WiredWorld.MOD_ID, path);
+    }
+    //? } else {
+    private static net.minecraft.resources.ResourceLocation id(String path) {
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(WiredWorld.MOD_ID, path);
+    }
+    //? }
 
     public static void register(IEventBus bus) {
         SOUND_EVENTS.register(bus);
