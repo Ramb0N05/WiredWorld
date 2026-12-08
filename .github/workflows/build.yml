@@ -1,0 +1,68 @@
+name: Build
+
+on:
+  push:
+    branches: [mc/1.21.1, mc/26.3]
+  pull_request:
+    branches: [mc/1.21.1, mc/26.3]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - branch: mc/1.21.1
+            java: 21
+          - branch: mc/26.3
+            java: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.branch }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ matrix.java }}
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build with Gradle
+        run: ./gradlew build
+
+      - name: Upload jar artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wiredworld-jar-java${{ matrix.java }}
+          path: build/libs/wiredworld-*.jar
+
+      - name: Publish version tag and release with jar
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          TAG="v${VERSION}"
+          BRANCH="${{ matrix.branch }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -f "$TAG" HEAD
+          git push -f origin "refs/tags/$TAG"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "WiredWorld ${VERSION} (${BRANCH}), commit ${GITHUB_SHA}"
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "WiredWorld ${VERSION} (${BRANCH}), commit ${GITHUB_SHA}"
+          fi
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber build/libs/wiredworld-*.jar
+          echo "Published tag $TAG and release with jar for $BRANCH"

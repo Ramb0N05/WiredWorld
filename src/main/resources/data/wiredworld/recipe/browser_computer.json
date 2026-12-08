@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CMC",
+    "BLB",
+    "CMC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "M": "wiredworld:monitor",
+    "B": "wiredworld:circuit_board",
+    "L": "minecraft:redstone_block"
+  },
+  "result": {
+    "id": "wiredworld:browser_computer",
+    "count": 1
+  }
+}

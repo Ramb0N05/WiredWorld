@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CBC",
+    "CSC",
+    "CBC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "B": "wiredworld:circuit_board",
+    "S": "wiredworld:copper_coil"
+  },
+  "result": {
+    "id": "wiredworld:poe_switch",
+    "count": 1
+  }
+}

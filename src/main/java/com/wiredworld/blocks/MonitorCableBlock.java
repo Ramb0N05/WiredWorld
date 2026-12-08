@@ -1,0 +1,45 @@
+package com.wiredworld.blocks;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+
+/**
+ * Monitor cable: 1:1 connection between exactly one monitor (housing side) and
+ * one computer (REQ-BLK-03, REQ-MON-04). Same six booleans as the network
+ * cable (REQ-BLK-02).
+ */
+public class MonitorCableBlock extends Block {
+
+
+    public MonitorCableBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any()
+                .setValue(CableBlock.NORTH, false).setValue(CableBlock.EAST, false)
+                .setValue(CableBlock.SOUTH, false).setValue(CableBlock.WEST, false)
+                .setValue(CableBlock.UP, false).setValue(CableBlock.DOWN, false));
+    }
+
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(CableBlock.NORTH, CableBlock.EAST, CableBlock.SOUTH, CableBlock.WEST,
+                CableBlock.UP, CableBlock.DOWN);
+    }
+
+    public static boolean connectsTo(BlockState neighbor) {
+        return neighbor.getBlock() instanceof MonitorBlock || neighbor.getBlock() instanceof DeviceBlock;
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+                                     net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos,
+                                     Direction direction, BlockPos neighborPos, BlockState neighborState,
+                                     net.minecraft.util.RandomSource random) {
+        return state.setValue(CableBlock.propertyFor(direction), connectsTo(neighborState));
+    }
+}

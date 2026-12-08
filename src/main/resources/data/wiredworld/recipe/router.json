@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CBC",
+    "RRR",
+    "CBC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "B": "wiredworld:circuit_board",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "wiredworld:router",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "BLB",
+    "CCC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "B": "wiredworld:circuit_board",
+    "L": "minecraft:redstone_block"
+  },
+  "result": {
+    "id": "wiredworld:computer",
+    "count": 1
+  }
+}

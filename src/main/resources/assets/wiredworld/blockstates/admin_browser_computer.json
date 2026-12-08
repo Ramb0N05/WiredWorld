@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "wiredworld:block/admin_browser_computer"
+    }
+  }
+}

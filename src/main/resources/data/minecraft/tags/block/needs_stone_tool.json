@@ -1,0 +1,16 @@
+{
+  "values": [
+    "wiredworld:computer",
+    "wiredworld:router",
+    "wiredworld:switch",
+    "wiredworld:modem",
+    "wiredworld:network_cable",
+    "wiredworld:browser_computer",
+    "wiredworld:admin_browser_computer",
+    "wiredworld:poe_injector",
+    "wiredworld:poe_switch",
+    "wiredworld:poe_extractor",
+    "wiredworld:monitor",
+    "wiredworld:monitor_cable"
+  ]
+}

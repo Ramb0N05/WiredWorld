@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "CSC",
+    "CCC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "S": "wiredworld:copper_coil"
+  },
+  "result": {
+    "id": "wiredworld:switch",
+    "count": 1
+  }
+}
