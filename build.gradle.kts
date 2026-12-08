@@ -1,3 +1,5 @@
+import org.gradle.testing.jacoco.tasks.JacocoCoverageVerification
+
 plugins {
     `java-library`
     `maven-publish`
@@ -311,17 +313,17 @@ tasks.withType<JavaCompile>().configureEach {
 
 idea {
     module {
-        downloadSources = true
-        downloadJavadoc = true
+        isDownloadSources = true
+        isDownloadJavadoc = true
     }
 }
 
 tasks.named<JacocoCoverageVerification>("jacocoTestCoverageVerification") {
     dependsOn(tasks.named("test"))
-    executionData(fileTree(layout.buildDir.dir("jacoco")) { include("*.exec") })
-    sourceDirectories.from(files(sourceSets.main.get().java.srcDirs))
-    classDirectories.from(files(sourceSets.main.get().output.classesDirs))
-    coverageSourceDirs.from(files(sourceSets.main.get().java.srcDirs))
+    executionData(fileTree(layout.buildDirectory.dir("jacoco")) { include("*.exec") })
+    sourceDirectories.from(files(sourceSets["main"].java.srcDirs))
+    classDirectories.from(files(sourceSets["main"].output.classesDirs))
+    coverageSourceDirs.from(files(sourceSets["main"].java.srcDirs))
     reports {
         xml.required = true
     }
