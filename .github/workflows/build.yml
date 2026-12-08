@@ -64,5 +64,11 @@ jobs:
           else
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "WiredWorld ${VERSION} (${BRANCH}), commit ${GITHUB_SHA}"
           fi
-          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber build/libs/wiredworld-*.jar
+          for jar in build/libs/wiredworld-*.jar; do
+            name="$(basename "$jar")"
+            for asset_id in $(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq ".assets[] | select(.name==\"$name\") | .id"); do
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$asset_id" >/dev/null
+            done
+            gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" "$jar"
+          done
           echo "Published tag $TAG and release with jar for $BRANCH"
