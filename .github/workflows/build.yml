@@ -62,7 +62,7 @@ jobs:
           fi
           for jar in versions/${{ matrix.mc }}/build/libs/${VERSION}/wiredworld*.jar; do
             name="$(basename "$jar")"
-            for asset_id in $(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq ".assets[] | select(.name==\\"$name\\") | .id"); do
+            for asset_id in $(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq ".assets[] | select(.name==\"$name\") | .id"); do
               gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$asset_id" >/dev/null
             done
             gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" "$jar"
