@@ -5,6 +5,7 @@ WiredWorld is a Minecraft mod (NeoForge) that brings virtualized computers, rout
 This project was developed with AI assistance (Mistral Vibe Code).
 
 [![Build status](https://github.com/Ramb0N05/WiredWorld/actions/workflows/build.yml/badge.svg?branch=mc%2F1.21.1)](https://github.com/Ramb0N05/WiredWorld/actions/workflows/build.yml?query=branch%3Amc%2F1.21.1)
+[![Release](https://img.shields.io/github/v/release/Ramb0N05/WiredWorld?filter=v1.21.1-*&label=release)](https://github.com/Ramb0N05/WiredWorld/releases)
 
 ## Distribution
 
