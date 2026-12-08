@@ -1,0 +1,169 @@
+package com.wiredworld.network;
+
+import com.wiredworld.config.WiredWorldConfig;
+import com.wiredworld.core.AddressModel;
+import com.wiredworld.core.CableGraph;
+import com.wiredworld.core.DeviceRole;
+import com.wiredworld.core.IslandResolver;
+import com.wiredworld.core.NamingSchema;
+import com.wiredworld.core.RouterModemProfile;
+import com.wiredworld.docker.DockerEngineAdapter;
+import net.minecraft.server.MinecraftServer;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+/**
+ * Central simulation unit, exactly one instance per logical server, run after
+ * every server tick (REQ-ARCH-01). All docker engine calls are dispatched to
+ * the async adapter; results are consumed from a thread-safe queue in the next
+ * tick (REQ-ARCH-04). Recomputation happens only for networks marked dirty
+ * (REQ-ARCH-06).
+ */
+public final class NetworkSimulationManager {
+
+    private static NetworkSimulationManager instance;
+
+    private final MinecraftServer server;
+    private final DockerEngineAdapter adapter;
+    private final CableGraph graph = new CableGraph();
+    private final Map<Long, RegisteredDevice> devices = new LinkedHashMap<>();
+    private final Map<Long, Long> placementTimes = new HashMap<>();
+    private final Set<Integer> dirtyNetworks = ConcurrentHashMap.newKeySet();
+    private final ConcurrentLinkedQueue<Runnable> mainThreadResults = new ConcurrentLinkedQueue<>();
+
+    public record RegisteredDevice(long pos, int networkId, int deviceId, UUID identity,
+                                   DeviceRole role, boolean powered) {
+    }
+
+    private NetworkSimulationManager(MinecraftServer server, DockerEngineAdapter adapter) {
+        this.server = server;
+        this.adapter = adapter;
+    }
+
+    public static synchronized NetworkSimulationManager get(MinecraftServer server, DockerEngineAdapter adapter) {
+        if (instance == null) {
+            instance = new NetworkSimulationManager(server, adapter);
+        }
+        return instance;
+    }
+
+    public static synchronized void resetForTests() {
+        instance = null;
+    }
+
+    public CableGraph graph() {
+        return graph;
+    }
+
+    public void registerDevice(long pos, int networkId, int deviceId, UUID identity,
+                               DeviceRole role, boolean powered) {
+        devices.put(pos, new RegisteredDevice(pos, networkId, deviceId, identity, role, powered));
+        placementTimes.putIfAbsent(pos, System.currentTimeMillis());
+        graph.addDeviceNode(pos);
+        markDirty(networkId);
+    }
+
+    public void unregisterDevice(long pos) {
+        RegisteredDevice removed = devices.remove(pos);
+        if (removed != null) {
+            graph.removeNode(pos);
+            markDirty(removed.networkId());
+        }
+    }
+
+    public void markDirty(int networkId) {
+        dirtyNetworks.add(networkId);
+    }
+
+    public boolean isDirty(int networkId) {
+        return dirtyNetworks.contains(networkId);
+    }
+
+    public Map<Long, RegisteredDevice> devices() {
+        return devices;
+    }
+
+    public void onServerTick() {
+        Runnable r;
+        while ((r = mainThreadResults.poll()) != null) {
+            r.run();
+        }
+        if (dirtyNetworks.isEmpty()) {
+            return; // REQ-ARCH-06: no topology change, no work this tick
+        }
+        List<Integer> dirty = new ArrayList<>(dirtyNetworks);
+        dirtyNetworks.clear();
+        AddressModel addresses = AddressModel.parse(WiredWorldConfig.common.supernet.get());
+        Map<Integer, Map<Long, Integer>> byNetwork = new HashMap<>();
+        for (RegisteredDevice device : devices.values()) {
+            byNetwork.computeIfAbsent(device.networkId(), k -> new LinkedHashMap<>())
+                    .put(device.pos(), device.deviceId());
+        }
+        for (IslandResolver.NetworkResolution resolution : IslandResolver.resolve(graph, byNetwork, placementTimes)) {
+            applyResolution(addresses, resolution);
+        }
+    }
+
+    private void applyResolution(AddressModel addresses, IslandResolver.NetworkResolution resolution) {
+        int networkId = resolution.networkId();
+        String networkName = NamingSchema.networkName(networkId);
+        boolean anyActive = devices.values().stream()
+                .anyMatch(d -> d.networkId() == networkId && resolution.activeIsland().contains(d.pos()));
+        if (anyActive && !adapter.isAvailable()) {
+            return; // REQ-DOC-13: error state, world stays playable
+        }
+        if (anyActive && adapter.listManagedNetworks().stream().noneMatch(n -> n.name().equals(networkName))) {
+            adapter.createNetwork(networkName, addresses.subnetCidr(networkId), addresses.gatewayAddress(networkId),
+                    true, Map.of(NamingSchema.MANAGED_LABEL, "true",
+                            NamingSchema.NETWORK_LABEL, Integer.toString(networkId))); // REQ-NET-05
+        }
+        for (long pos : resolution.activeIsland()) {
+            RegisteredDevice device = devices.get(pos);
+            if (device == null || resolution.conflicts().containsKey(pos)) {
+                continue; // REQ-NET-12: conflicted device stays offline
+            }
+            String containerName = NamingSchema.containerName(device.identity());
+            String ip = addresses.deviceAddress(networkId, device.deviceId());
+            boolean exists = adapter.listManagedContainers().stream().anyMatch(c -> c.name().equals(containerName));
+            if (!exists) {
+                adapter.createContainer(containerName, imageFor(device.role()),
+                        NamingSchema.managedLabels(device.role(), device.identity(), networkId),
+                        List.of(networkName),
+                        Map.of(networkName, new DockerEngineAdapter.EndpointConfig(ip, 0, null)),
+                        List.of(), false, List.of(), null, null, null, null);
+            }
+            adapter.startContainer(containerName);
+        }
+    }
+
+    private String imageFor(DeviceRole role) {
+        return switch (role) {
+            case COMPUTER -> WiredWorldConfig.common.computerDefaultImage.get();
+            case BROWSER, ADMIN_BROWSER -> WiredWorldConfig.common.browserImage.get();
+            case ROUTER -> RouterModemProfile.ROUTER_FRR.image();
+            case MODEM -> RouterModemProfile.MODEM_NAT.image();
+        };
+    }
+
+    /** Stops all managed containers on controlled server stop (REQ-DOC-04 row 10, REQ-DOC-14). */
+    public void onServerStopping() {
+        if (!WiredWorldConfig.common.stopContainersOnServerStop.get()) {
+            return;
+        }
+        if (adapter.isAvailable()) {
+            for (DockerEngineAdapter.ContainerInfo info : adapter.listManagedContainers()) {
+                if (info.running()) {
+                    adapter.stopContainer(info.id());
+                }
+            }
+        }
+    }
+}

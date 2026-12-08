@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "UOU",
+    "OLU",
+    "UOU"
+  ],
+  "key": {
+    "U": {
+      "item": "mekanism:ultimate_control_circuit"
+    },
+    "O": {
+      "item": "mekanism:osmium_ingot"
+    },
+    "L": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "id": "wiredworld:browser_computer",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ]
+}

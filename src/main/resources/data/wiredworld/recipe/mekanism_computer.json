@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OOO",
+    "ELE",
+    "OOO"
+  ],
+  "key": {
+    "O": {
+      "item": "mekanism:osmium_ingot"
+    },
+    "E": {
+      "item": "mekanism:elite_control_circuit"
+    },
+    "L": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "id": "wiredworld:computer",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ]
+}

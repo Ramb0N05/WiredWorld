@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "wiredworld:block/poe_injector"
+    }
+  }
+}
