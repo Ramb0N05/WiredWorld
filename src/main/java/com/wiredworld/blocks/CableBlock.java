@@ -3,12 +3,18 @@ package com.wiredworld.blocks;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Network cable block. Carries exactly the six connection booleans
@@ -25,6 +31,9 @@ public class CableBlock extends Block {
     public static final BooleanProperty WEST = BooleanProperty.create("west");
     public static final BooleanProperty UP = BooleanProperty.create("up");
     public static final BooleanProperty DOWN = BooleanProperty.create("down");
+
+    /** Mekanism-style thin cable core (6..10 px), not a full block. */
+    public static final VoxelShape CABLE_SHAPE = Shapes.box(6 / 16.0, 6 / 16.0, 6 / 16.0, 10 / 16.0, 10 / 16.0, 10 / 16.0);
 
     public CableBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -49,7 +58,19 @@ public class CableBlock extends Block {
                 || neighbor.getBlock() instanceof PoeInjectorBlock
                 || neighbor.getBlock() instanceof PoeExtractorBlock
                 || neighbor.getBlock() instanceof DeviceBlock
-                || neighbor.getBlock() instanceof MonitorBlock;
+                || neighbor.getBlock() instanceof MonitorBlock
+                || isMekanismCable(neighbor);
+    }
+
+    /** Soft compat: also connect to Mekanism cable blocks without a hard dependency. */
+    public static boolean isMekanismCable(BlockState state) {
+        ResourceLocation key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return key.getNamespace().equals("mekanism") && key.getPath().contains("cable");
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return CABLE_SHAPE;
     }
 
     @Override

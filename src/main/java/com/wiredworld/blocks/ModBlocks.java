@@ -25,6 +25,10 @@ public final class ModBlocks {
             .requiresCorrectToolForDrops();
     private static final BlockBehaviour.Properties PASSIVE_PROPS = BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_ORANGE).strength(1.5f).sound(SoundType.METAL);
+    // Cables are thin Mekanism-style connections: no occlusion so adjacent block
+    // faces are not culled (otherwise you would see into a void next to cables).
+    private static final BlockBehaviour.Properties CABLE_PROPS = BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_ORANGE).strength(1.5f).sound(SoundType.METAL).noOcclusion();
 
     public static final DeferredHolder<Block, ? extends Block> COMPUTER =
             BLOCKS.register("computer", () -> new DeviceBlock(DEVICE_PROPS, DeviceRole.COMPUTER));
@@ -35,7 +39,7 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, ? extends Block> MODEM =
             BLOCKS.register("modem", () -> new DeviceBlock(DEVICE_PROPS, DeviceRole.MODEM));
     public static final DeferredHolder<Block, ? extends Block> NETWORK_CABLE =
-            BLOCKS.register("network_cable", () -> new CableBlock(PASSIVE_PROPS));
+            BLOCKS.register("network_cable", () -> new CableBlock(CABLE_PROPS));
     public static final DeferredHolder<Block, ? extends Block> BROWSER_COMPUTER =
             BLOCKS.register("browser_computer", () -> new DeviceBlock(DEVICE_PROPS, DeviceRole.BROWSER));
     public static final DeferredHolder<Block, ? extends Block> ADMIN_BROWSER_COMPUTER =
@@ -49,7 +53,7 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, ? extends Block> MONITOR =
             BLOCKS.register("monitor", () -> new MonitorBlock(PASSIVE_PROPS));
     public static final DeferredHolder<Block, ? extends Block> MONITOR_CABLE =
-            BLOCKS.register("monitor_cable", () -> new MonitorCableBlock(PASSIVE_PROPS));
+            BLOCKS.register("monitor_cable", () -> new MonitorCableBlock(CABLE_PROPS));
 
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);

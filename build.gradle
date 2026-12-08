@@ -113,6 +113,17 @@ dependencies {
     jarJar "com.github.docker-java:docker-java-transport-okhttp:${docker_java_version}"
     jarJar "com.squareup.okhttp3:okhttp:${okhttp_version}"
     jarJar "com.squareup.okio:okio:${okio_version}"
+    jarJar "com.fasterxml.jackson.core:jackson-databind:${jackson_version}"
+    jarJar "com.fasterxml.jackson.core:jackson-core:${jackson_version}"
+    jarJar "com.fasterxml.jackson.core:jackson-annotations:${jackson_version}"
+    jarJar "commons-io:commons-io:${commons_io_version}"
+    jarJar "org.apache.commons:commons-compress:${commons_compress_version}"
+    jarJar "org.apache.commons:commons-lang3:${commons_lang3_version}"
+    jarJar "com.google.guava:guava:${guava_version}"
+    jarJar "net.java.dev.jna:jna:${jna_version}"
+    jarJar "org.bouncycastle:bcpkix-jdk18on:${bouncycastle_version}"
+    jarJar "org.bouncycastle:bcprov-jdk18on:${bouncycastle_version}"
+    jarJar "org.bouncycastle:bcutil-jdk18on:${bouncycastle_version}"
     additionalRuntimeClasspath "org.jgrapht:jgrapht-core:${jgrapht_version}"
     additionalRuntimeClasspath "org.apfloat:apfloat:${apfloat_version}"
     additionalRuntimeClasspath "org.jheaps:jheaps:${jheaps_version}"
@@ -122,6 +133,17 @@ dependencies {
     additionalRuntimeClasspath "com.github.docker-java:docker-java-transport-okhttp:${docker_java_version}"
     additionalRuntimeClasspath "com.squareup.okhttp3:okhttp:${okhttp_version}"
     additionalRuntimeClasspath "com.squareup.okio:okio:${okio_version}"
+    additionalRuntimeClasspath "com.fasterxml.jackson.core:jackson-databind:${jackson_version}"
+    additionalRuntimeClasspath "com.fasterxml.jackson.core:jackson-core:${jackson_version}"
+    additionalRuntimeClasspath "com.fasterxml.jackson.core:jackson-annotations:${jackson_version}"
+    additionalRuntimeClasspath "commons-io:commons-io:${commons_io_version}"
+    additionalRuntimeClasspath "org.apache.commons:commons-compress:${commons_compress_version}"
+    additionalRuntimeClasspath "org.apache.commons:commons-lang3:${commons_lang3_version}"
+    additionalRuntimeClasspath "com.google.guava:guava:${guava_version}"
+    additionalRuntimeClasspath "net.java.dev.jna:jna:${jna_version}"
+    additionalRuntimeClasspath "org.bouncycastle:bcpkix-jdk18on:${bouncycastle_version}"
+    additionalRuntimeClasspath "org.bouncycastle:bcprov-jdk18on:${bouncycastle_version}"
+    additionalRuntimeClasspath "org.bouncycastle:bcutil-jdk18on:${bouncycastle_version}"
 
     implementation "com.github.docker-java:docker-java-api:${docker_java_version}"
     implementation "com.github.docker-java:docker-java-core:${docker_java_version}"
@@ -129,6 +151,17 @@ dependencies {
     implementation "com.github.docker-java:docker-java-transport-okhttp:${docker_java_version}"
     implementation "com.squareup.okhttp3:okhttp:${okhttp_version}"
     implementation "com.squareup.okio:okio:${okio_version}"
+    implementation "com.fasterxml.jackson.core:jackson-databind:${jackson_version}"
+    implementation "com.fasterxml.jackson.core:jackson-core:${jackson_version}"
+    implementation "com.fasterxml.jackson.core:jackson-annotations:${jackson_version}"
+    implementation "commons-io:commons-io:${commons_io_version}"
+    implementation "org.apache.commons:commons-compress:${commons_compress_version}"
+    implementation "org.apache.commons:commons-lang3:${commons_lang3_version}"
+    implementation "com.google.guava:guava:${guava_version}"
+    implementation "net.java.dev.jna:jna:${jna_version}"
+    implementation "org.bouncycastle:bcpkix-jdk18on:${bouncycastle_version}"
+    implementation "org.bouncycastle:bcprov-jdk18on:${bouncycastle_version}"
+    implementation "org.bouncycastle:bcutil-jdk18on:${bouncycastle_version}"
 
     testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
     testImplementation "it.unimi.dsi:fastutil:8.5.15"
@@ -185,6 +218,13 @@ tasks.register('clientJar', Jar) {
     archiveBaseName = 'wiredworld-client'
     from(sourceSets.client.output)
     from(clientModMetadata)
+}
+
+// The full artifact also ships the client GUI classes so right-click GUIs work
+// with a single jar on client and server (the separate client artifact stays
+// minimal and docker-free, REQ-VAR-01/REQ-VAR-04).
+tasks.named('jar', Jar) {
+    from(sourceSets.client.output)
 }
 
 tasks.named('build') {

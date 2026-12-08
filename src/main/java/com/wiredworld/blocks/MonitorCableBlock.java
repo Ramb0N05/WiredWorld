@@ -3,11 +3,14 @@ package com.wiredworld.blocks;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Monitor cable: 1:1 connection between exactly one monitor (housing side) and
@@ -38,7 +41,14 @@ public class MonitorCableBlock extends Block {
     }
 
     public static boolean connectsTo(BlockState neighbor) {
-        return neighbor.getBlock() instanceof MonitorBlock || neighbor.getBlock() instanceof DeviceBlock;
+        return neighbor.getBlock() instanceof MonitorCableBlock
+                || neighbor.getBlock() instanceof MonitorBlock
+                || neighbor.getBlock() instanceof DeviceBlock;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return CableBlock.CABLE_SHAPE;
     }
 
     @Override
