@@ -62,18 +62,18 @@ tasks.withType<Test>().configureEach {
 // artifact never contains docker-java classes (REQ-VAR-04).
 sourceSets {
     create("client") {
-        java.srcDir(rootProject.file("src/client/java"))
-        resources.srcDir(rootProject.file("src/client/resources"))
+        java.srcDir("src/client/java")
+        resources.srcDir("src/client/resources")
         compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
         runtimeClasspath += sourceSets.main.get().output + sourceSets.main.get().runtimeClasspath
     }
     create("gametest") {
-        java.srcDir(rootProject.file("src/gametest/java"))
+        java.srcDir("src/gametest/java")
         compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
         runtimeClasspath += sourceSets.main.get().output + sourceSets.main.get().runtimeClasspath
     }
     create("integrationTest") {
-        java.srcDir(rootProject.file("src/integrationTest/java"))
+        java.srcDir("src/integrationTest/java")
         compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
         runtimeClasspath += sourceSets.main.get().output + sourceSets.main.get().runtimeClasspath
     }
