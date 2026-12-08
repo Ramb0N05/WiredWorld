@@ -132,7 +132,7 @@ neoForge {
 configurations {
     if (isLegacyMc) {
         // 1.21.1: extra runtime configuration folded into the runtime classpath
-        create("additionalRuntimeClasspath")
+        maybeCreate("additionalRuntimeClasspath")
         named("runtimeClasspath") { extendsFrom(named("additionalRuntimeClasspath").get()) }
     }
     named("gametestRuntimeClasspath") { extendsFrom(named("gametestImplementation").get()) }
