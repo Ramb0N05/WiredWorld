@@ -23,5 +23,10 @@
   "gui.wiredworld.close": "Schließen",
   "gui.wiredworld.simulation_hint": "Die Simulation läuft nur mit der Vollvariante (wiredworld-full).",
   "subtitles.wiredworld.computer_fan": "Computerluefter summt",
-  "subtitles.wiredworld.modem_handshake": "Modem-Handshake"
+  "subtitles.wiredworld.modem_handshake": "Modem-Handshake",
+  "gui.wiredworld.state_powered": "Powered: %s",
+  "gui.wiredworld.state_online": "Online: %s",
+  "gui.wiredworld.state_error": "Fehler: %s",
+  "gui.wiredworld.state_true": "ja",
+  "gui.wiredworld.state_false": "nein"
 }

@@ -23,5 +23,10 @@
   "gui.wiredworld.close": "Close",
   "gui.wiredworld.simulation_hint": "Simulation runs only with the full variant (wiredworld-full).",
   "subtitles.wiredworld.computer_fan": "Computer fan hums",
-  "subtitles.wiredworld.modem_handshake": "Modem handshake"
+  "subtitles.wiredworld.modem_handshake": "Modem handshake",
+  "gui.wiredworld.state_powered": "Powered: %s",
+  "gui.wiredworld.state_online": "Online: %s",
+  "gui.wiredworld.state_error": "Error: %s",
+  "gui.wiredworld.state_true": "yes",
+  "gui.wiredworld.state_false": "no"
 }

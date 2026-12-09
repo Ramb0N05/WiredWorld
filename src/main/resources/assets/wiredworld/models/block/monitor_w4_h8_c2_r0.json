@@ -29,45 +29,45 @@
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
+            8,
+            14,
+            12,
             16
           ],
           "texture": "#housing"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
+            8,
+            14,
+            12,
             16
           ],
           "texture": "#housing"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            16,
+            8,
+            14,
+            12,
             16
           ],
           "texture": "#housing"
         },
         "up": {
           "uv": [
+            8,
             0,
-            0,
-            16,
+            12,
             16
           ],
           "texture": "#housing"
         },
         "down": {
           "uv": [
+            8,
             0,
-            0,
-            16,
+            12,
             16
           ],
           "texture": "#housing"

@@ -16,20 +16,20 @@ public final class ClientGuiHandler {
             return;
         }
         //? if >=26.1 {
-        minecraft.setScreenAndShow(screenFor(payload.screen()));
+        minecraft.setScreenAndShow(screenFor(payload.screen(), payload.blockEntityPos()));
         //?} else {
-        /*minecraft.setScreen(screenFor(payload.screen()));
+        /*minecraft.setScreen(screenFor(payload.screen(), payload.blockEntityPos()));
         *///?}
     }
 
-    private static Screen screenFor(String screen) {
+    private static Screen screenFor(String screen, long blockPos) {
         return switch (screen) {
-            case "computer" -> new DeviceScreens.ComputerScreen();
-            case "router" -> new DeviceScreens.RouterScreen();
-            case "modem" -> new DeviceScreens.ModemScreen();
-            case "switch" -> new DeviceScreens.SwitchScreen();
-            case "monitor" -> new DeviceScreens.MonitorScreen();
-            case "browser" -> new DeviceScreens.BrowserScreen();
+            case "computer" -> new DeviceScreens.ComputerScreen(blockPos);
+            case "router" -> new DeviceScreens.RouterScreen(blockPos);
+            case "modem" -> new DeviceScreens.ModemScreen(blockPos);
+            case "switch" -> new DeviceScreens.SwitchScreen(blockPos);
+            case "monitor" -> new DeviceScreens.MonitorScreen(blockPos);
+            case "browser" -> new DeviceScreens.BrowserScreen(blockPos);
             default -> null;
         };
     }
