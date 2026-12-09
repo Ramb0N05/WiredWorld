@@ -38,7 +38,6 @@ public final class BlockMechanicsGameTestSuite {
         GameTestSupport263.registerTest(event, "cable_adjacency_reverse", BlockMechanicsGameTestSuite::cableAdjacencyReverse);
         GameTestSupport263.registerTest(event, "device_state_properties", BlockMechanicsGameTestSuite::deviceStateProperties);
         GameTestSupport263.registerTest(event, "switch_multiblock_state", BlockMechanicsGameTestSuite::switchMultiblockState);
-        GameTestSupport263.registerTest(event, "switch_debug", BlockMechanicsGameTestSuite::switchDebug);
         GameTestSupport263.registerTest(event, "switch_line_forms", BlockMechanicsGameTestSuite::switchLineForms);
         GameTestSupport263.registerTest(event, "switch_l_shape_no_multiblock", BlockMechanicsGameTestSuite::switchLShapeNoMultiblock);
         GameTestSupport263.registerTest(event, "monitor_properties", BlockMechanicsGameTestSuite::monitorProperties);
@@ -50,7 +49,6 @@ public final class BlockMechanicsGameTestSuite {
         GameTestSupport263.registerFunction(event, "cable_adjacency_reverse", BlockMechanicsGameTestSuite::cableAdjacencyReverse);
         GameTestSupport263.registerFunction(event, "device_state_properties", BlockMechanicsGameTestSuite::deviceStateProperties);
         GameTestSupport263.registerFunction(event, "switch_multiblock_state", BlockMechanicsGameTestSuite::switchMultiblockState);
-        GameTestSupport263.registerFunction(event, "switch_debug", BlockMechanicsGameTestSuite::switchDebug);
         GameTestSupport263.registerFunction(event, "switch_line_forms", BlockMechanicsGameTestSuite::switchLineForms);
         GameTestSupport263.registerFunction(event, "switch_l_shape_no_multiblock", BlockMechanicsGameTestSuite::switchLShapeNoMultiblock);
         GameTestSupport263.registerFunction(event, "monitor_properties", BlockMechanicsGameTestSuite::monitorProperties);
@@ -88,17 +86,6 @@ public final class BlockMechanicsGameTestSuite {
         helper.assertTrue(state.getValue(CableBlock.WEST), "cable placed next to a device must connect west");
         helper.assertTrue(!state.getValue(CableBlock.EAST), "cable must not connect east");
         helper.succeed();
-    }
-
-    //? if <26.1 {
-    /*@GameTest(template = "empty3x3x3")
-    *///?}
-    public static void switchDebug(GameTestHelper helper) {
-        helper.setBlock(new BlockPos(1, 1, 0), ModBlocks.SWITCH.get());
-        helper.setBlock(new BlockPos(1, 1, 1), ModBlocks.SWITCH.get());
-        helper.setBlock(new BlockPos(1, 1, 2), ModBlocks.SWITCH.get());
-        helper.fail("DEBUG " + helper.getBlockState(new BlockPos(1, 1, 0)) + " | "
-                + helper.getBlockState(new BlockPos(1, 1, 1)) + " | " + helper.getBlockState(new BlockPos(1, 1, 2)));
     }
 
     //? if <26.1 {
