@@ -64,6 +64,29 @@ public class MonitorCableBlock extends Block {
         return CableBlock.CABLE_SHAPE;
     }
 
+    /**
+     * Computes the connection booleans already at placement time so a monitor
+     * cable placed directly next to a monitor/device/other cable connects in
+     * that direction immediately (bidirectional with neighborChanged/updateShape).
+     */
+    @Override
+    public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+        BlockState state = defaultBlockState();
+        for (Direction direction : Direction.values()) {
+            state = state.setValue(CableBlock.propertyFor(direction),
+                    connectsTo(context.getLevel().getBlockState(context.getClickedPos().relative(direction))));
+        }
+        return state;
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!level.isClientSide() && !state.is(oldState.getBlock())) {
+            updateConnections(level, pos);
+        }
+    }
+
     //? if >=26.1 {
     @Override
     protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,

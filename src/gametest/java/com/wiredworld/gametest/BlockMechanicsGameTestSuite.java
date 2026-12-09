@@ -92,11 +92,11 @@ public final class BlockMechanicsGameTestSuite {
     /*@GameTest(template = "empty3x3x3")
     *///?}
     public static void switchLineForms(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(1, 1, 0), ModBlocks.SWITCH.get());
         helper.setBlock(new BlockPos(1, 1, 1), ModBlocks.SWITCH.get());
         helper.setBlock(new BlockPos(1, 1, 2), ModBlocks.SWITCH.get());
-        helper.setBlock(new BlockPos(1, 1, 3), ModBlocks.SWITCH.get());
-        BlockState primary = helper.getBlockState(new BlockPos(1, 1, 1));
-        BlockState middle = helper.getBlockState(new BlockPos(1, 1, 2));
+        BlockState primary = helper.getBlockState(new BlockPos(1, 1, 0));
+        BlockState middle = helper.getBlockState(new BlockPos(1, 1, 1));
         helper.assertTrue(primary.getValue(SwitchBlock.PRIMARY), "lowest segment is primary");
         helper.assertTrue(primary.getValue(SwitchBlock.LENGTH) == 3, "line of 3 forms length 3");
         helper.assertTrue(!middle.getValue(SwitchBlock.PRIMARY), "middle segment is not primary");
