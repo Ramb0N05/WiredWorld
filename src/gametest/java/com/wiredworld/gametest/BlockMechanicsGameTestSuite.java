@@ -38,6 +38,7 @@ public final class BlockMechanicsGameTestSuite {
         GameTestSupport263.registerTest(event, "cable_adjacency_reverse", BlockMechanicsGameTestSuite::cableAdjacencyReverse);
         GameTestSupport263.registerTest(event, "device_state_properties", BlockMechanicsGameTestSuite::deviceStateProperties);
         GameTestSupport263.registerTest(event, "switch_multiblock_state", BlockMechanicsGameTestSuite::switchMultiblockState);
+        GameTestSupport263.registerTest(event, "switch_debug", BlockMechanicsGameTestSuite::switchDebug);
         GameTestSupport263.registerTest(event, "switch_line_forms", BlockMechanicsGameTestSuite::switchLineForms);
         GameTestSupport263.registerTest(event, "switch_l_shape_no_multiblock", BlockMechanicsGameTestSuite::switchLShapeNoMultiblock);
         GameTestSupport263.registerTest(event, "monitor_properties", BlockMechanicsGameTestSuite::monitorProperties);
@@ -49,6 +50,7 @@ public final class BlockMechanicsGameTestSuite {
         GameTestSupport263.registerFunction(event, "cable_adjacency_reverse", BlockMechanicsGameTestSuite::cableAdjacencyReverse);
         GameTestSupport263.registerFunction(event, "device_state_properties", BlockMechanicsGameTestSuite::deviceStateProperties);
         GameTestSupport263.registerFunction(event, "switch_multiblock_state", BlockMechanicsGameTestSuite::switchMultiblockState);
+        GameTestSupport263.registerFunction(event, "switch_debug", BlockMechanicsGameTestSuite::switchDebug);
         GameTestSupport263.registerFunction(event, "switch_line_forms", BlockMechanicsGameTestSuite::switchLineForms);
         GameTestSupport263.registerFunction(event, "switch_l_shape_no_multiblock", BlockMechanicsGameTestSuite::switchLShapeNoMultiblock);
         GameTestSupport263.registerFunction(event, "monitor_properties", BlockMechanicsGameTestSuite::monitorProperties);
