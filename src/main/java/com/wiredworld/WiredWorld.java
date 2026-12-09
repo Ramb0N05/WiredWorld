@@ -1,14 +1,10 @@
 package com.wiredworld;
 
-import com.wiredworld.blocks.ModBlockEntities;
 import com.wiredworld.blocks.ModBlocks;
 import com.wiredworld.config.WiredWorldConfig;
 import com.wiredworld.docker.DockerEngineAdapter;
 import com.wiredworld.docker.DockerJavaEngineAdapter;
 import com.wiredworld.docker.MockDockerEngineAdapter;
-import com.wiredworld.items.ModDataComponents;
-import com.wiredworld.items.ModItems;
-import com.wiredworld.network.ModNetworking;
 import com.wiredworld.network.NetworkSimulationManager;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
@@ -41,31 +37,10 @@ public final class WiredWorld {
 
     private static DockerEngineAdapter engineAdapter;
 
-    /**
-     * True when the docker engine adapter is on the classpath, i.e. the full jar
-     * is installed and a simulation manager can run. The minimal client jar
-     * ships no docker classes, so this returns false there (REQ-GUI-08).
-     */
-    public static boolean simulationManagerAvailable() {
-        try {
-            Class.forName("com.wiredworld.docker.DockerJavaEngineAdapter");
-            return true;
-        } catch (ClassNotFoundException e) {
-            return false;
-        }
-    }
-
     public WiredWorld(IEventBus modBus, ModContainer container) {
         ModLog.init();
         ModLog.info("WiredWorld mod construction started");
-        ModBlocks.register(modBus);
-        ModItems.register(modBus);
-        ModBlockEntities.register(modBus);
-        ModDataComponents.register(modBus);
-        ModSounds.register(modBus);
-        ModCreativeTabs.register(modBus);
-        WiredWorldConfig.register(container);
-        ModNetworking.register(modBus);
+        CommonSetup.register(modBus, container);
         modBus.addListener((RegisterGameTestsEvent event) -> {
             for (String suite : new String[]{"BlockMechanicsGameTestSuite", "SimulationGameTestSuite"}) {
                 try {

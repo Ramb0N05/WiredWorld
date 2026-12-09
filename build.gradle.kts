@@ -260,6 +260,10 @@ tasks.register<Jar>("clientJar") {
     // fully functional on its own.
     from(sourceSets["main"].output) {
         exclude("com/wiredworld/docker/**")
+        // WiredWorld and NetworkSimulationManager reference the docker adapter
+        // in field types, so they cannot be loaded from the docker-free client jar.
+        exclude("com/wiredworld/WiredWorld*.class")
+        exclude("com/wiredworld/network/NetworkSimulationManager*.class")
         exclude("META-INF/**")
     }
     from(clientModMetadata)

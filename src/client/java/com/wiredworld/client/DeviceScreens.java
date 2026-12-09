@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 //?} else {
 /*import net.minecraft.client.gui.GuiGraphics;
 *///?}
-import com.wiredworld.WiredWorld;
+import com.wiredworld.CommonSetup;
 import com.wiredworld.config.WiredWorldConfig;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -60,7 +60,7 @@ public final class DeviceScreens {
          * runs, so no hint is needed. Otherwise the client config decides.
          */
         private static boolean showSimulationHint() {
-            if (WiredWorld.simulationManagerAvailable()) {
+            if (CommonSetup.simulationManagerAvailable()) {
                 return false;
             }
             return WiredWorldConfig.client == null || WiredWorldConfig.client.showSimulationHint.get();
