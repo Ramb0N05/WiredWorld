@@ -20,9 +20,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Monitor cable: 1:1 connection between exactly one monitor (housing side) and
- * one computer (REQ-BLK-03, REQ-MON-04). Same six booleans as the network
- * cable (REQ-BLK-02).
+ * Monitor cable: connects only to monitor blocks (REQ-BLK-03, REQ-MON-04) -
+ * never to devices, network cables or other cables. Same six booleans as the
+ * network cable (REQ-BLK-02).
  */
 public class MonitorCableBlock extends Block {
 
@@ -54,9 +54,7 @@ public class MonitorCableBlock extends Block {
     }
 
     public static boolean connectsTo(BlockState neighbor) {
-        return neighbor.getBlock() instanceof MonitorCableBlock
-                || neighbor.getBlock() instanceof MonitorBlock
-                || neighbor.getBlock() instanceof DeviceBlock;
+        return neighbor.getBlock() instanceof MonitorBlock;
     }
 
     @Override
@@ -66,8 +64,8 @@ public class MonitorCableBlock extends Block {
 
     /**
      * Computes the connection booleans already at placement time so a monitor
-     * cable placed directly next to a monitor/device/other cable connects in
-     * that direction immediately (bidirectional with neighborChanged/updateShape).
+     * cable placed directly next to a monitor connects in that direction
+     * immediately (bidirectional with neighborChanged/updateShape).
      */
     @Override
     public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
@@ -126,7 +124,7 @@ public class MonitorCableBlock extends Block {
     /**
      * Recomputes the six connection booleans from the current neighbors so the
      * monitor cable connects in both directions (cable placed next to an
-     * existing cable/monitor/device, or device placed next to the cable).
+     * existing monitor, or monitor placed next to the cable).
      * The state write uses UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE only (no
      * UPDATE_NEIGHBORS) so cable updates cannot cascade into a chained
      * neighbor update storm ("Too many chained neighbor updates").

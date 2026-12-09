@@ -6,12 +6,6 @@ package com.wiredworld.blocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
-//? if >=26.1 {
-import net.minecraft.resources.Identifier;
-//?} else {
-/*import net.minecraft.resources.ResourceLocation;
-*///?}
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -30,7 +24,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * Network cable block. Carries exactly the six connection booleans
  * north/east/south/west/up/down (REQ-BLK-02) and connects only to orthogonally
- * adjacent cable, switch, PoE, device or monitor blocks (REQ-BLK-03).
+ * adjacent switch, PoE, device or monitor blocks (REQ-BLK-03). Network cables
+ * never connect to other cables - including Mekanism cables.
  */
 public class CableBlock extends Block {
 
@@ -70,23 +65,11 @@ public class CableBlock extends Block {
     }
 
     public static boolean connectsTo(BlockState neighbor) {
-        return neighbor.getBlock() instanceof CableBlock
-                || neighbor.getBlock() instanceof SwitchBlock
+        return neighbor.getBlock() instanceof SwitchBlock
                 || neighbor.getBlock() instanceof PoeInjectorBlock
                 || neighbor.getBlock() instanceof PoeExtractorBlock
                 || neighbor.getBlock() instanceof DeviceBlock
-                || neighbor.getBlock() instanceof MonitorBlock
-                || isMekanismCable(neighbor);
-    }
-
-    /** Soft compat: also connect to Mekanism cable blocks without a hard dependency. */
-    public static boolean isMekanismCable(BlockState state) {
-        //? if >=26.1 {
-        Identifier key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-        //?} else {
-        /*ResourceLocation key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-        *///?}
-        return key.getNamespace().equals("mekanism") && key.getPath().contains("cable");
+                || neighbor.getBlock() instanceof MonitorBlock;
     }
 
     @Override
@@ -96,8 +79,8 @@ public class CableBlock extends Block {
 
     /**
      * Computes the connection booleans already at placement time so a cable
-     * placed directly next to a device/monitor/other cable connects in that
-     * direction immediately (bidirectional with neighborChanged/updateShape).
+     * placed directly next to a device/monitor/switch/PoE block connects in
+     * that direction immediately (bidirectional with neighborChanged/updateShape).
      */
     @Override
     public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
@@ -167,7 +150,7 @@ public class CableBlock extends Block {
     /**
      * Recomputes the six connection booleans from the current neighbors so the
      * cable connects in both directions: whether the cable was placed next to
-     * an existing cable/device or the device was placed next to the cable.
+     * an existing connectable block or that block was placed next to the cable.
      * The state write uses UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE only (no
      * UPDATE_NEIGHBORS) so cable updates cannot cascade into a chained
      * neighbor update storm ("Too many chained neighbor updates").

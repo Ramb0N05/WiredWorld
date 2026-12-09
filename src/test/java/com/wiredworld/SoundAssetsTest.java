@@ -39,7 +39,7 @@ class SoundAssetsTest {
         String handler = Files.readString(Path.of("src/client/java/com/wiredworld/client/ComputerFanLoopHandler.java"));
         assertTrue(handler.contains("DeviceRole.COMPUTER"), "fan loop must apply to computers only");
         assertTrue(handler.contains("DeviceBlock.POWERED"), "fan loop must follow the powered state");
-        String manager = Files.readString(Path.of("src/main/java/com/wiredworld/network/NetworkSimulationManager.java"));
-        assertTrue(manager.contains("POWER_ON_BEEP"), "power-on beep must play on entering powered");
+        String deviceBlock = Files.readString(Path.of("src/main/java/com/wiredworld/blocks/DeviceBlock.java"));
+        assertTrue(deviceBlock.contains("POWER_ON_BEEP"), "power-on beep must play on entering powered");
     }
 }

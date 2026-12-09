@@ -5,9 +5,11 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 //?} else {
 /*import net.minecraft.client.gui.GuiGraphics;
 *///?}
+import com.wiredworld.config.WiredWorldConfig;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.neoforged.fml.ModList;
 
 /**
  * Client screens for the device GUIs (REQ-GUI-03 to REQ-GUI-08). All data is
@@ -51,21 +53,38 @@ public final class DeviceScreens {
             return false;
         }
 
+        /**
+         * The simulation hint is only relevant for the minimal variant: when the
+         * full variant (mod id wiredworld-full) is installed, the real simulation
+         * runs and no hint is shown. Otherwise the client config decides.
+         */
+        private static boolean showSimulationHint() {
+            ModList modList = ModList.get();
+            if (modList != null && modList.isLoaded("wiredworld-full")) {
+                return false;
+            }
+            return WiredWorldConfig.client == null || WiredWorldConfig.client.showSimulationHint.get();
+        }
+
         //? if >=26.1 {
         @Override
         public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             super.extractRenderState(graphics, mouseX, mouseY, partialTick);
             graphics.text(font, titleKey, width / 2 - font.width(titleKey) / 2, 12, 0xFFFFFF);
-            Component hint = Component.translatable("gui.wiredworld.simulation_hint");
-            graphics.text(font, hint, width / 2 - font.width(hint) / 2, height - 44, 0xFFAA00);
+            if (showSimulationHint()) {
+                Component hint = Component.translatable("gui.wiredworld.simulation_hint");
+                graphics.text(font, hint, width / 2 - font.width(hint) / 2, height - 44, 0xFFAA00);
+            }
         }
         //?} else {
         /*@Override
         public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             super.render(graphics, mouseX, mouseY, partialTick);
             graphics.drawCenteredString(font, titleKey, width / 2, 12, 0xFFFFFF);
-            graphics.drawCenteredString(font,
-                    Component.translatable("gui.wiredworld.simulation_hint"), width / 2, height - 44, 0xFFAA00);
+            if (showSimulationHint()) {
+                graphics.drawCenteredString(font,
+                        Component.translatable("gui.wiredworld.simulation_hint"), width / 2, height - 44, 0xFFAA00);
+            }
         }
         *///?}
     }

@@ -1,7 +1,6 @@
 package com.wiredworld.network;
 
 import com.wiredworld.ModErrorReporter;
-import com.wiredworld.ModSounds;
 import com.wiredworld.blocks.DeviceBlock;
 import com.wiredworld.config.WiredWorldConfig;
 import com.wiredworld.core.AddressModel;
@@ -13,7 +12,7 @@ import com.wiredworld.core.RouterModemProfile;
 import com.wiredworld.docker.DockerEngineAdapter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -127,7 +126,6 @@ public final class NetworkSimulationManager {
                     ModErrorReporter.report(server, "network resolution (network " + resolution.networkId() + ")", t);
                 }
             }
-            updateComputerPowerStates(resolutions);
         } catch (Throwable t) {
             ModErrorReporter.report(server, "network simulation tick", t);
         }
@@ -153,39 +151,6 @@ public final class NetworkSimulationManager {
         }
     }
 
-    /**
-     * Power state of computers (REQ-SND-04/05): a computer is powered while it
-     * belongs to an active, conflict-free island. On the transition into
-     * powered the power-on beep sounds exactly once at the block; the seamless
-     * fan loop itself is rendered client-side per powered computer.
-     */
-    private void updateComputerPowerStates(List<IslandResolver.NetworkResolution> resolutions) {
-        for (RegisteredDevice device : devices.values()) {
-            if (device.role() != DeviceRole.COMPUTER) {
-                continue; // computers only, not router/switch/modem/monitor/browser
-            }
-            boolean powered = resolutions.stream().anyMatch(r ->
-                    r.activeIsland().contains(device.pos()) && !r.conflicts().containsKey(device.pos()));
-            setPowered(BlockPos.of(device.pos()), powered);
-        }
-    }
-
-    private void setPowered(BlockPos pos, boolean powered) {
-        try {
-            var level = server.overworld();
-            var state = level.getBlockState(pos);
-            if (!state.hasProperty(DeviceBlock.POWERED) || state.getValue(DeviceBlock.POWERED) == powered) {
-                return;
-            }
-            level.setBlock(pos, state.setValue(DeviceBlock.POWERED, powered), 3);
-            if (powered) {
-                level.playSound(null, pos, ModSounds.POWER_ON_BEEP.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
-            }
-        } catch (Throwable t) {
-            ModErrorReporter.report(server, "power state update", t);
-        }
-    }
-
     private void applyResolution(AddressModel addresses, IslandResolver.NetworkResolution resolution) {
         int networkId = resolution.networkId();
         String networkName = NamingSchema.networkName(networkId);
@@ -203,6 +168,10 @@ public final class NetworkSimulationManager {
             RegisteredDevice device = devices.get(pos);
             if (device == null || resolution.conflicts().containsKey(pos)) {
                 continue; // REQ-NET-12: conflicted device stays offline
+            }
+            BlockState deviceState = server.overworld().getBlockState(BlockPos.of(pos));
+            if (deviceState.hasProperty(DeviceBlock.POWERED) && !deviceState.getValue(DeviceBlock.POWERED)) {
+                continue; // REQ-ENR-02: unpowered device gets no container
             }
             String containerName = NamingSchema.containerName(device.identity());
             String ip = addresses.deviceAddress(networkId, device.deviceId());
