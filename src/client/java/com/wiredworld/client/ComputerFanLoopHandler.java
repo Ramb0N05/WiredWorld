@@ -6,8 +6,10 @@ import com.wiredworld.core.DeviceRole;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import java.util.HashMap;
@@ -37,19 +39,30 @@ public final class ComputerFanLoopHandler {
             return;
         }
         Set<BlockPos> poweredComputers = new HashSet<>();
-        for (BlockEntity blockEntity : level.blockEntities) {
-            BlockState state = blockEntity.getBlockState();
-            if (state.getBlock() instanceof DeviceBlock device
-                    && device.role() == DeviceRole.COMPUTER
-                    && state.getValue(DeviceBlock.POWERED)) {
-                poweredComputers.add(blockEntity.getBlockPos());
+        ChunkPos playerChunk = minecraft.player.chunkPosition();
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                int cx = playerChunk.x + dx;
+                int cz = playerChunk.z + dz;
+                if (!level.hasChunk(cx, cz)) {
+                    continue;
+                }
+                LevelChunk chunk = level.getChunk(cx, cz);
+                for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
+                    BlockState state = blockEntity.getBlockState();
+                    if (state.getBlock() instanceof DeviceBlock device
+                            && device.role() == DeviceRole.COMPUTER
+                            && state.getValue(DeviceBlock.POWERED)) {
+                        poweredComputers.add(blockEntity.getBlockPos());
+                    }
+                }
             }
         }
         ACTIVE.entrySet().removeIf(entry -> {
             BlockPos pos = entry.getKey();
             boolean keep = poweredComputers.contains(pos) && inRange(minecraft, pos);
             if (!keep) {
-                entry.getValue().stop();
+                entry.getValue().stopLoop();
             }
             return !keep;
         });
@@ -69,7 +82,7 @@ public final class ComputerFanLoopHandler {
 
     private static void stopAll() {
         for (ComputerFanSound sound : ACTIVE.values()) {
-            sound.stop();
+            sound.stopLoop();
         }
         ACTIVE.clear();
     }

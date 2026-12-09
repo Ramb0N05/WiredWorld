@@ -29,4 +29,9 @@ public class ComputerFanSound extends AbstractTickableSoundInstance {
         // Loop keeps running; the handler stops it when the computer is no
         // longer powered or leaves range.
     }
+
+    /** Public stop wrapper: SoundInstance.stop() is protected on some versions. */
+    public void stopLoop() {
+        stop();
+    }
 }

@@ -22,7 +22,7 @@ class JarJarMetadataTest {
     }
 
     @Test
-    void minecraftShippedLibrariesNotEmbedded() {
+    void minecraftShippedLibrariesNotEmbedded() throws Exception {
         String buildGradle = Files.readString(Path.of("build.gradle.kts"));
         String quote = String.valueOf((char) 34);
         String[] shipped = {"commons-io:commons-io", "org.apache.commons:commons-compress",

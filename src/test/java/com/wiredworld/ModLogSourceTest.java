@@ -19,7 +19,7 @@ class ModLogSourceTest {
         String src = Files.readString(Path.of("src/main/java/com/wiredworld/ModLog.java"));
         assertTrue(src.contains("logs"), "mod log must live under the game dir logs/");
         assertTrue(src.contains("wiredworld"), "mod log path must contain the mod id");
-        assertTrue(src.contains("LoggerConfig.createLogger(false"), "file logger must have additivity=false");
+        assertTrue(src.contains("newBufferedWriter"), "mod log must be a dedicated file writer (no latest.log duplication)");
     }
 
     @Test
