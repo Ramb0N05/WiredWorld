@@ -159,7 +159,6 @@ public class SwitchBlock extends Block implements EntityBlock {
      */
     private void updateMultiblock(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        System.err.println("WWDEBUG updateMultiblock at " + pos + " state=" + state);
         if (!(state.getBlock() instanceof SwitchBlock)) {
             return;
         }
@@ -217,21 +216,17 @@ public class SwitchBlock extends Block implements EntityBlock {
             return null;
         }
         BlockPos first = component.get(0);
-        int varying = 0;
-        Direction.Axis axis = null;
+        java.util.Set<Direction.Axis> varyingAxes = java.util.EnumSet.noneOf(Direction.Axis.class);
         for (Direction.Axis candidate : Direction.Axis.values()) {
             int coord = coordinate(first, candidate);
             for (BlockPos p : component) {
                 if (coordinate(p, candidate) != coord) {
-                    if (axis != null) {
-                        return null; // varies along two axes -> not a line
-                    }
-                    axis = candidate;
-                    varying++;
+                    varyingAxes.add(candidate);
+                    break;
                 }
             }
         }
-        return varying == 1 ? axis : null;
+        return varyingAxes.size() == 1 ? varyingAxes.iterator().next() : null;
     }
 
     private static int coordinate(BlockPos pos, Direction.Axis axis) {
