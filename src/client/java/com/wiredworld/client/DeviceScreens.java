@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 *///?}
 import com.wiredworld.CommonSetup;
 import com.wiredworld.config.WiredWorldConfig;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -55,12 +56,17 @@ public final class DeviceScreens {
 
         /**
          * The simulation hint is only shown when no simulation manager is
-         * available, i.e. in single player with the minimal client jar (which
+         * available at all: single player with the minimal client jar (which
          * ships no docker engine adapter). With the full jar the simulation
-         * runs, so no hint is needed. Otherwise the client config decides.
+         * runs locally; on a dedicated server the server provides the
+         * simulation manager. Otherwise the client config decides.
          */
         private static boolean showSimulationHint() {
             if (CommonSetup.simulationManagerAvailable()) {
+                return false;
+            }
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft == null || !minecraft.hasSingleplayerServer()) {
                 return false;
             }
             return WiredWorldConfig.client == null || WiredWorldConfig.client.showSimulationHint.get();
