@@ -82,16 +82,17 @@ public final class WiredWorld {
      * Exposes an empty energy handler on all device/passive blocks so Mekanism
      * universal cables recognize them as acceptors and visually connect
      * (soft compat, no Mekanism dependency). The handler accepts nothing.
+     * Cables are deliberately not registered: Mekanism cables must never
+     * connect to WiredWorld cables.
      */
     //? if >=26.1 {
     private static void registerCapabilities(IEventBus modBus) {
         modBus.addListener((RegisterCapabilitiesEvent event) -> {
             Block[] blocks = {
                     ModBlocks.COMPUTER.get(), ModBlocks.ROUTER.get(), ModBlocks.SWITCH.get(),
-                    ModBlocks.MODEM.get(), ModBlocks.NETWORK_CABLE.get(), ModBlocks.BROWSER_COMPUTER.get(),
+                    ModBlocks.MODEM.get(), ModBlocks.BROWSER_COMPUTER.get(),
                     ModBlocks.ADMIN_BROWSER_COMPUTER.get(), ModBlocks.POE_INJECTOR.get(),
-                    ModBlocks.POE_SWITCH.get(), ModBlocks.POE_EXTRACTOR.get(), ModBlocks.MONITOR.get(),
-                    ModBlocks.MONITOR_CABLE.get()
+                    ModBlocks.POE_SWITCH.get(), ModBlocks.POE_EXTRACTOR.get(), ModBlocks.MONITOR.get()
             };
             event.registerBlock(Capabilities.Energy.BLOCK,
                     (level, pos, state, blockEntity, side) -> EmptyEnergyHandler.INSTANCE, blocks);
@@ -133,10 +134,9 @@ public final class WiredWorld {
         modBus.addListener((RegisterCapabilitiesEvent event) -> {
             Block[] blocks = {
                     ModBlocks.COMPUTER.get(), ModBlocks.ROUTER.get(), ModBlocks.SWITCH.get(),
-                    ModBlocks.MODEM.get(), ModBlocks.NETWORK_CABLE.get(), ModBlocks.BROWSER_COMPUTER.get(),
+                    ModBlocks.MODEM.get(), ModBlocks.BROWSER_COMPUTER.get(),
                     ModBlocks.ADMIN_BROWSER_COMPUTER.get(), ModBlocks.POE_INJECTOR.get(),
-                    ModBlocks.POE_SWITCH.get(), ModBlocks.POE_EXTRACTOR.get(), ModBlocks.MONITOR.get(),
-                    ModBlocks.MONITOR_CABLE.get()
+                    ModBlocks.POE_SWITCH.get(), ModBlocks.POE_EXTRACTOR.get(), ModBlocks.MONITOR.get()
             };
             event.registerBlock(Capabilities.EnergyStorage.BLOCK,
                     (level, pos, state, blockEntity, side) -> dummy, blocks);

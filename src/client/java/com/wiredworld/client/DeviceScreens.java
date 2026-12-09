@@ -95,16 +95,16 @@ public final class DeviceScreens {
         @Override
         public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-            graphics.text(font, titleKey, width / 2 - font.width(titleKey) / 2, 12, 0xFFFFFF);
+            graphics.text(font, titleKey, width / 2 - font.width(titleKey) / 2, 12, 0xFFFFFFFF);
             BlockState state = deviceState();
             int y = 32;
             for (Component line : stateLines(state)) {
-                graphics.text(font, line, width / 2 - font.width(line) / 2, y, 0xCCCCCC);
+                graphics.text(font, line, width / 2 - font.width(line) / 2, y, 0xFFCCCCCC);
                 y += 12;
             }
             if (showSimulationHint()) {
                 Component hint = Component.translatable("gui.wiredworld.simulation_hint");
-                graphics.text(font, hint, width / 2 - font.width(hint) / 2, height - 44, 0xFFAA00);
+                graphics.text(font, hint, width / 2 - font.width(hint) / 2, height - 44, 0xFFFFAA00);
             }
         }
         //?} else {
