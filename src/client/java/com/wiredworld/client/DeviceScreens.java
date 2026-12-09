@@ -40,6 +40,17 @@ public final class DeviceScreens {
                     b -> onClose()).bounds(width / 2 - 50, height - 30, 100, 20).build());
         }
 
+        /**
+         * Device GUIs must not pause the game: with the vanilla default the
+         * integrated server of a singleplayer world stops ticking while the
+         * screen is open (animations freeze, server-side sounds stall). The
+         * world keeps ticking behind the GUI.
+         */
+        @Override
+        public boolean isPauseScreen() {
+            return false;
+        }
+
         //? if >=26.1 {
         @Override
         public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {

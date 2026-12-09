@@ -83,6 +83,7 @@ public class DeviceBlock extends Block implements EntityBlock {
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
             PacketDistributor.sendToPlayer(serverPlayer,
                     new ModNetworking.OpenGuiPayload(pos.asLong(), screenId()));
+            com.wiredworld.ModLog.info("opened " + screenId() + " GUI at " + pos + " for " + player.getName().getString());
             if (role == DeviceRole.MODEM) {
                 level.playSound(null, pos, ModSounds.MODEM_HANDSHAKE.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
             }

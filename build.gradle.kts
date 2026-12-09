@@ -180,11 +180,13 @@ dependencies {
     jarJar("com.fasterxml.jackson.core:jackson-databind:${property("jackson_version")}")
     jarJar("com.fasterxml.jackson.core:jackson-core:${property("jackson_version")}")
     jarJar("com.fasterxml.jackson.core:jackson-annotations:${property("jackson_version")}")
-    jarJar("commons-io:commons-io:${property("commons_io_version")}")
-    jarJar("org.apache.commons:commons-compress:${property("commons_compress_version")}")
-    jarJar("org.apache.commons:commons-lang3:${property("commons_lang3_version")}")
-    jarJar("com.google.guava:guava:${property("guava_version")}")
-    jarJar("net.java.dev.jna:jna:${property("jna_version")}")
+    // commons-io, commons-compress, commons-lang3, guava and jna are NOT
+    // jarjar-embedded: both supported Minecraft versions (1.21.1 and 26.3)
+    // already ship these libraries as platform modules. Embedding them again
+    // makes ModLauncher module resolution fail on 1.21.1 with
+    // "Module org.jheaps reads more than one module named
+    // org.apache.commons.compress" (ResolutionException). They remain on the
+    // compile classpath through the Minecraft dependency set (embeddedDeps).
     jarJar("org.bouncycastle:bcpkix-jdk18on:${property("bouncycastle_version")}")
     jarJar("org.bouncycastle:bcprov-jdk18on:${property("bouncycastle_version")}")
     jarJar("org.bouncycastle:bcutil-jdk18on:${property("bouncycastle_version")}")

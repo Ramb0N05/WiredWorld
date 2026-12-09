@@ -51,6 +51,7 @@ public final class WiredWorldCommonConfig {
     public final ModConfigSpec.IntValue monitorColorDepthBits;
     public final ModConfigSpec.BooleanValue enablePoe;
     public final ModConfigSpec.IntValue poeMaxHops;
+    public final ModConfigSpec.BooleanValue debugLogging;
 
     @SuppressWarnings("unchecked")
     public WiredWorldCommonConfig(ModConfigSpec.Builder builder) {
@@ -131,6 +132,12 @@ public final class WiredWorldCommonConfig {
         enablePoe = builder.define("enablePoe", true);
         poeMaxHops = builder.comment("0 = no forwarding, negative = unlimited")
                 .defineInRange("poeMaxHops", 1, -1, 1000);
+        builder.pop();
+
+        builder.push("logging");
+        debugLogging = builder
+                .comment("Write additional debug logs to logs/wiredworld/wiredworld.log")
+                .define("debugLogging", false);
         builder.pop();
 
         spec = builder.build();

@@ -3,6 +3,7 @@ package com.wiredworld.client;
 import com.wiredworld.network.ModNetworking;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Client entry point of the wiredworld-client artifact. Registers only
@@ -14,5 +15,6 @@ public final class WiredWorldClient {
     public WiredWorldClient() {
         DeviceScreens.register();
         ModNetworking.openGuiHandler = ClientGuiHandler::handleOpenGui;
+        NeoForge.EVENT_BUS.addListener(ComputerFanLoopHandler::onClientTick);
     }
 }

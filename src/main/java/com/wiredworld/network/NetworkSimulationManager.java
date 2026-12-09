@@ -43,7 +43,6 @@ public final class NetworkSimulationManager {
     private final Map<Long, Long> placementTimes = new HashMap<>();
     private final Set<Integer> dirtyNetworks = ConcurrentHashMap.newKeySet();
     private final ConcurrentLinkedQueue<Runnable> mainThreadResults = new ConcurrentLinkedQueue<>();
-    private static final int FAN_SOUND_INTERVAL_TICKS = 80;
     private long tickCounter;
 
     public record RegisteredDevice(long pos, int networkId, int deviceId, UUID identity,
@@ -76,6 +75,7 @@ public final class NetworkSimulationManager {
         placementTimes.putIfAbsent(pos, System.currentTimeMillis());
         graph.addDeviceNode(pos);
         markDirty(networkId);
+        com.wiredworld.ModLog.debug("device registered at " + BlockPos.of(pos) + " role=" + role);
     }
 
     public void unregisterDevice(long pos) {
@@ -83,6 +83,7 @@ public final class NetworkSimulationManager {
         if (removed != null) {
             graph.removeNode(pos);
             markDirty(removed.networkId());
+            com.wiredworld.ModLog.debug("device unregistered at " + BlockPos.of(pos));
         }
     }
 
@@ -105,9 +106,6 @@ public final class NetworkSimulationManager {
                 r.run();
             }
             tickCounter++;
-            if (tickCounter % FAN_SOUND_INTERVAL_TICKS == 0) {
-                playComputerFanAmbience();
-            }
             if (dirtyNetworks.isEmpty()) {
                 return; // REQ-ARCH-06: no topology change, no work this tick
             }
@@ -119,7 +117,9 @@ public final class NetworkSimulationManager {
                 byNetwork.computeIfAbsent(device.networkId(), k -> new LinkedHashMap<>())
                         .put(device.pos(), device.deviceId());
             }
-            for (IslandResolver.NetworkResolution resolution : IslandResolver.resolve(graph, byNetwork, placementTimes)) {
+            List<IslandResolver.NetworkResolution> resolutions =
+                    IslandResolver.resolve(graph, byNetwork, placementTimes);
+            for (IslandResolver.NetworkResolution resolution : resolutions) {
                 try {
                     applyResolution(addresses, resolution);
                 } catch (Throwable t) {
@@ -127,6 +127,7 @@ public final class NetworkSimulationManager {
                     ModErrorReporter.report(server, "network resolution (network " + resolution.networkId() + ")", t);
                 }
             }
+            updateComputerPowerStates(resolutions);
         } catch (Throwable t) {
             ModErrorReporter.report(server, "network simulation tick", t);
         }
@@ -152,14 +153,36 @@ public final class NetworkSimulationManager {
         }
     }
 
-    /** Quiet fan loop near every placed computer, audible like Mekanism machines (~16 blocks). */
-    private void playComputerFanAmbience() {
+    /**
+     * Power state of computers (REQ-SND-04/05): a computer is powered while it
+     * belongs to an active, conflict-free island. On the transition into
+     * powered the power-on beep sounds exactly once at the block; the seamless
+     * fan loop itself is rendered client-side per powered computer.
+     */
+    private void updateComputerPowerStates(List<IslandResolver.NetworkResolution> resolutions) {
         for (RegisteredDevice device : devices.values()) {
-            if (device.role() == DeviceRole.COMPUTER || device.role() == DeviceRole.BROWSER
-                    || device.role() == DeviceRole.ADMIN_BROWSER) {
-                server.overworld().playSound(null, BlockPos.of(device.pos()),
-                        ModSounds.COMPUTER_FAN.get(), SoundSource.BLOCKS, 0.8f, 1.0f);
+            if (device.role() != DeviceRole.COMPUTER) {
+                continue; // computers only, not router/switch/modem/monitor/browser
             }
+            boolean powered = resolutions.stream().anyMatch(r ->
+                    r.activeIsland().contains(device.pos()) && !r.conflicts().containsKey(device.pos()));
+            setPowered(BlockPos.of(device.pos()), powered);
+        }
+    }
+
+    private void setPowered(BlockPos pos, boolean powered) {
+        try {
+            var level = server.overworld();
+            var state = level.getBlockState(pos);
+            if (!state.hasProperty(DeviceBlock.POWERED) || state.getValue(DeviceBlock.POWERED) == powered) {
+                return;
+            }
+            level.setBlock(pos, state.setValue(DeviceBlock.POWERED, powered), 3);
+            if (powered) {
+                level.playSound(null, pos, ModSounds.POWER_ON_BEEP.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
+            }
+        } catch (Throwable t) {
+            ModErrorReporter.report(server, "power state update", t);
         }
     }
 

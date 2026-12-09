@@ -145,70 +145,115 @@ public class SwitchBlock extends Block implements EntityBlock {
     *///?}
 
     /**
-     * Forms or extends the switch multiblock (REQ-BLK-04/05): contiguous same-variant
-     * switches along one axis, length 1..8. The segment with the lowest coordinate
-     * along the axis is the primary and carries LENGTH; all segments share one
-     * unified texture via the single-variant blockstate. A freshly formed valid
-     * multiblock is confirmed with sound and particles like Mekanism multiblocks.
+     * Forms or dissolves the switch multiblock (REQ-BLK-04/05): a multiblock
+     * forms only when the connected same-variant switches are an exact straight
+     * line of 2..8 blocks along one axis; every other shape (L, T, plane, line
+     * longer than 8) stays without multiblock and each block remains usable on
+     * its own. The segment with the lowest coordinate along the axis is the
+     * primary and carries LENGTH; all segments share one unified texture via
+     * the single-variant blockstate. State writes use UPDATE_CLIENTS |
+     * UPDATE_KNOWN_SHAPE only (no UPDATE_NEIGHBORS) so the update cannot
+     * cascade into a chained neighbor update storm. A freshly formed valid
+     * multiblock is confirmed with sound and particles like Mekanism
+     * multiblocks.
      */
     private void updateMultiblock(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof SwitchBlock)) {
             return;
         }
-        List<BlockPos> best = List.of(pos);
-        Direction.Axis bestAxis = state.getValue(AXIS);
-        for (Direction.Axis axis : Direction.Axis.values()) {
-            List<BlockPos> run = collectRun(level, pos, axis);
-            if (run.size() > best.size()) {
-                best = run;
-                bestAxis = axis;
+        List<BlockPos> component = collectComponent(level, pos);
+        Direction.Axis lineAxis = straightLineAxis(component);
+        if (lineAxis != null && component.size() > 1 && component.size() <= 8) {
+            component.sort((a, b) -> {
+                int c = Integer.compare(coordinate(a, lineAxis), coordinate(b, lineAxis));
+                return c != 0 ? c : a.compareTo(b);
+            });
+            BlockPos primary = component.get(0);
+            int oldLength = level.getBlockState(primary).getValue(LENGTH);
+            for (BlockPos segment : component) {
+                applySegment(level, segment, lineAxis, component.size(), segment.equals(primary));
             }
-        }
-        if (best.size() < 2 || best.size() > 8) {
-            applySegment(level, pos, bestAxis, 1, true, false);
-            return;
-        }
-        BlockPos primary = best.get(0);
-        int oldLength = level.getBlockState(primary).getValue(LENGTH);
-        for (BlockPos segment : best) {
-            applySegment(level, segment, bestAxis, best.size(), segment.equals(primary), false);
-        }
-        if (oldLength < best.size()) {
-            confirmFormation(level, primary, best.size(), bestAxis);
+            if (oldLength < component.size()) {
+                confirmFormation(level, primary, component.size(), lineAxis);
+            }
+        } else {
+            for (BlockPos segment : component) {
+                applySegment(level, segment, state.getValue(AXIS), 1, true);
+            }
         }
     }
 
-    private List<BlockPos> collectRun(Level level, BlockPos start, Direction.Axis axis) {
-        List<BlockPos> run = new ArrayList<>();
-        Direction positive = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
-        Direction negative = positive.getOpposite();
-        BlockPos cursor = start;
-        while (isSameVariant(level.getBlockState(cursor))) {
-            run.add(0, cursor.immutable());
-            cursor = cursor.relative(negative);
+    /** Flood fill of all orthogonally connected same-variant switch blocks. */
+    private List<BlockPos> collectComponent(Level level, BlockPos start) {
+        List<BlockPos> component = new ArrayList<>();
+        List<BlockPos> queue = new ArrayList<>();
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        queue.add(start.immutable());
+        seen.add(start.immutable());
+        while (!queue.isEmpty()) {
+            BlockPos cursor = queue.remove(queue.size() - 1);
+            if (!isSameVariant(level.getBlockState(cursor))) {
+                continue;
+            }
+            component.add(cursor);
+            for (Direction direction : Direction.values()) {
+                BlockPos next = cursor.relative(direction);
+                if (seen.add(next)) {
+                    queue.add(next.immutable());
+                }
+            }
         }
-        cursor = start.relative(positive);
-        while (isSameVariant(level.getBlockState(cursor))) {
-            run.add(cursor.immutable());
-            cursor = cursor.relative(positive);
+        return component;
+    }
+
+    /**
+     * Returns the axis along which the component is a straight line, or null
+     * when the shape is not a single straight line (L/T/plane/3D blob).
+     */
+    private static Direction.Axis straightLineAxis(List<BlockPos> component) {
+        if (component.size() < 2) {
+            return null;
         }
-        return run;
+        BlockPos first = component.get(0);
+        int varying = 0;
+        Direction.Axis axis = null;
+        for (Direction.Axis candidate : Direction.Axis.values()) {
+            int coord = coordinate(first, candidate);
+            for (BlockPos p : component) {
+                if (coordinate(p, candidate) != coord) {
+                    if (axis != null) {
+                        return null; // varies along two axes -> not a line
+                    }
+                    axis = candidate;
+                    varying++;
+                }
+            }
+        }
+        return varying == 1 ? axis : null;
+    }
+
+    private static int coordinate(BlockPos pos, Direction.Axis axis) {
+        return switch (axis) {
+            case X -> pos.getX();
+            case Y -> pos.getY();
+            case Z -> pos.getZ();
+        };
     }
 
     private boolean isSameVariant(BlockState state) {
         return state.getBlock() instanceof SwitchBlock other && other.poeVariant() == poeVariant;
     }
 
-    private void applySegment(Level level, BlockPos pos, Direction.Axis axis, int length, boolean primary,
-                              boolean force) {
+    private void applySegment(Level level, BlockPos pos, Direction.Axis axis, int length, boolean primary) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof SwitchBlock)) {
             return;
         }
         BlockState updated = state.setValue(AXIS, axis).setValue(LENGTH, length).setValue(PRIMARY, primary);
-        if (force || !updated.equals(state)) {
-            level.setBlock(pos, updated, 3);
+        if (!updated.equals(state)) {
+            // No UPDATE_NEIGHBORS: keeps the neighbor update chain bounded.
+            level.setBlock(pos, updated, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
         if (!primary && level.getBlockEntity(pos) != null) {
             level.removeBlockEntity(pos);

@@ -16,5 +16,14 @@
         "stream": false
       }
     ]
+  },
+  "power_on_beep": {
+    "subtitle": "subtitles.wiredworld.power_on_beep",
+    "sounds": [
+      {
+        "name": "wiredworld:power_on_beep",
+        "stream": false
+      }
+    ]
   }
 }

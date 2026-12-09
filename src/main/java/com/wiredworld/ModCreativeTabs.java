@@ -25,7 +25,7 @@ public final class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> WIREDWORLD_TAB =
             CREATIVE_MODE_TABS.register("wiredworld", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.wiredworld"))
-                    .icon(() -> new ItemStack(ModBlocks.COMPUTER.get()))
+                    .icon(() -> new ItemStack(ModItems.TAB_ICON.get()))
                     .displayItems((params, output) -> {
                         output.accept(ModBlocks.COMPUTER.get());
                         output.accept(ModBlocks.ROUTER.get());

@@ -26,6 +26,10 @@ public final class ModItems {
             ITEMS.registerSimpleItem("copper_coil", p -> p);
     public static final DeferredItem<Item> CIRCUIT_BOARD =
             ITEMS.registerSimpleItem("circuit_board", p -> p);
+
+    /** Display-only item that renders the mod icon; used as the creative tab icon. */
+    public static final DeferredItem<Item> TAB_ICON =
+            ITEMS.registerSimpleItem("tab_icon", p -> p);
     //?} else {
     /*public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(Registries.ITEM, "wiredworld");
@@ -34,6 +38,10 @@ public final class ModItems {
             ITEMS.register("copper_coil", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, ? extends Item> CIRCUIT_BOARD =
             ITEMS.register("circuit_board", () -> new Item(new Item.Properties()));
+
+    /** Display-only item that renders the mod icon; used as the creative tab icon. */
+    public static final DeferredHolder<Item, ? extends Item> TAB_ICON =
+            ITEMS.register("tab_icon", () -> new Item(new Item.Properties()));
     *///?}
 
     public static void register(IEventBus bus) {

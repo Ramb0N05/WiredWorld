@@ -13,8 +13,12 @@ import net.minecraft.resources.Identifier;
 /*import net.minecraft.resources.ResourceLocation;
 *///?}
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+//? if >=26.1 {
+import net.minecraft.world.level.redstone.Orientation;
+//?}
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -115,5 +119,48 @@ public class CableBlock extends Block {
             case UP -> UP;
             case DOWN -> DOWN;
         };
+    }
+
+    //? if >=26.1 {
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
+                                   Orientation orientation, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
+        if (!level.isClientSide()) {
+            updateConnections(level, pos);
+        }
+    }
+    //?} else {
+    /*@Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
+                                   BlockPos neighborPos, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        if (!level.isClientSide()) {
+            updateConnections(level, pos);
+        }
+    }
+    *///?}
+
+    /**
+     * Recomputes the six connection booleans from the current neighbors so the
+     * cable connects in both directions: whether the cable was placed next to
+     * an existing cable/device or the device was placed next to the cable.
+     * The state write uses UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE only (no
+     * UPDATE_NEIGHBORS) so cable updates cannot cascade into a chained
+     * neighbor update storm ("Too many chained neighbor updates").
+     */
+    private static void updateConnections(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof CableBlock)) {
+            return;
+        }
+        BlockState updated = state;
+        for (Direction direction : Direction.values()) {
+            updated = updated.setValue(propertyFor(direction),
+                    connectsTo(level.getBlockState(pos.relative(direction))));
+        }
+        if (!updated.equals(state)) {
+            level.setBlock(pos, updated, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
     }
 }

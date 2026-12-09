@@ -11,7 +11,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Sound events of WiredWorld: computer fan ambience and modem handshake. */
+/** Sound events of WiredWorld: computer fan loop, modem handshake and power-on beep. */
 public final class ModSounds {
 
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
@@ -23,6 +23,9 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> MODEM_HANDSHAKE =
             SOUND_EVENTS.register("modem_handshake", () -> SoundEvent.createVariableRangeEvent(
                     id("modem_handshake")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> POWER_ON_BEEP =
+            SOUND_EVENTS.register("power_on_beep", () -> SoundEvent.createVariableRangeEvent(
+                    id("power_on_beep")));
 
     private ModSounds() {
     }

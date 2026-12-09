@@ -1,6 +1,12 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "all": "wiredworld:block/monitor"
+    "particle": "wiredworld:block/monitor_housing",
+    "north": "wiredworld:block/monitor",
+    "east": "wiredworld:block/monitor_housing",
+    "south": "wiredworld:block/monitor_housing",
+    "west": "wiredworld:block/monitor_housing",
+    "up": "wiredworld:block/monitor_housing",
+    "down": "wiredworld:block/monitor_housing"
   }
 }

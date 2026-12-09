@@ -42,6 +42,8 @@ public final class WiredWorld {
     private static DockerEngineAdapter engineAdapter;
 
     public WiredWorld(IEventBus modBus, ModContainer container) {
+        ModLog.init();
+        ModLog.info("WiredWorld mod construction started");
         ModBlocks.register(modBus);
         ModItems.register(modBus);
         ModBlockEntities.register(modBus);
@@ -182,6 +184,7 @@ public final class WiredWorld {
     private void onServerStarted(ServerStartedEvent event) {
         try {
             NetworkSimulationManager.get(event.getServer(), engineAdapter());
+            ModLog.info("server started, simulation manager bound");
         } catch (Throwable t) {
             ModErrorReporter.report(event.getServer(), "server start", t);
         }
@@ -193,6 +196,7 @@ public final class WiredWorld {
                     && WiredWorldConfig.common.stopContainersOnServerStop.get()) {
                 NetworkSimulationManager.get(event.getServer(), engineAdapter()).onServerStopping();
             }
+            ModLog.info("server stopping");
         } catch (Throwable t) {
             ModErrorReporter.report(event.getServer(), "server stop", t);
         }

@@ -31,6 +31,7 @@ public final class ModErrorReporter {
     /** Log the error and notify admins in chat (throttled per context). */
     public static void report(MinecraftServer server, String context, Throwable t) {
         LOGGER.error("[WiredWorld] {} failed: {}", context, t.toString(), t);
+        ModLog.error("[WiredWorld] " + context + " failed: " + t, t);
         if (server == null) {
             return;
         }

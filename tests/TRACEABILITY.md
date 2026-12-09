@@ -20,9 +20,9 @@ Umgebung: CI = GitHub Actions ohne Docker; SR = Server Runner mit echter Engine;
 | REQ-ARCH-07 | U | VersionAdapterBoundaryTest | CI |
 | REQ-BLK-01 | U | BlockEntityStorageTest | CI |
 | REQ-BLK-02 | U | BlockStatePropertiesTest | CI |
-| REQ-BLK-03 | G | CableAdjacencyGameTest | CI + SR |
-| REQ-BLK-04 | G | SwitchMultiblockPlacementGameTest | CI + SR |
-| REQ-BLK-05 | G | SwitchMultiblockExtendGameTest | CI + SR |
+| REQ-BLK-03 | G | BlockMechanicsGameTestSuite (cable_adjacency, cable_adjacency_reverse) | CI + SR |
+| REQ-BLK-04 | G | BlockMechanicsGameTestSuite (switch_line_forms, switch_l_shape_no_multiblock) | CI + SR |
+| REQ-BLK-05 | G | BlockMechanicsGameTestSuite (switch_multiblock_state, switch_line_forms) | CI + SR |
 | REQ-BLK-06 | G | SwitchPrimaryMigrationGameTest | CI + SR |
 | REQ-BLK-07 | G | ItemIdentityComponentsGameTest | CI + SR |
 | REQ-BLK-08 | G | DeviceBreakStopGameTest | SR |
@@ -100,6 +100,7 @@ Umgebung: CI = GitHub Actions ohne Docker; SR = Server Runner mit echter Engine;
 | REQ-GUI-06 | V | switch_mac_table.sh | SR |
 | REQ-GUI-07 | G | GuiPayloadAuthorityGameTest | CI + SR |
 | REQ-GUI-08 | V | minimal_client_gui_hint.sh | SR |
+| REQ-GUI-09 | U | GuiNoPauseTest | CI |
 | REQ-BRW-01 | G | BrowserComputerNetworkGameTest | SR |
 | REQ-BRW-02 | G | BrowserLifecycleGameTest | SR |
 | REQ-BRW-03 | V | browser_image_policy.sh | SR |
@@ -120,7 +121,7 @@ Umgebung: CI = GitHub Actions ohne Docker; SR = Server Runner mit echter Engine;
 | REQ-BRW-18 | V | admin_session_logging.sh | SR |
 | REQ-BRW-19 | U | DocumentationExceptionTest | CI |
 | REQ-MON-01 | G | MonitorCraftingGameTest | CI + SR |
-| REQ-MON-02 | G | MonitorRectangleGameTest | CI + SR |
+| REQ-MON-02 | G | BlockMechanicsGameTestSuite (monitor_rectangle_forms) | CI + SR |
 | REQ-MON-03 | G | MonitorOrientationGameTest | CI + SR |
 | REQ-MON-04 | G | MonitorCableGameTest | CI + SR |
 | REQ-MON-05 | G | MonitorSettingsGameTest | CI + SR |
@@ -153,3 +154,11 @@ Umgebung: CI = GitHub Actions ohne Docker; SR = Server Runner mit echter Engine;
 | REQ-TST-04 | G | BlockMechanicsGameTestSuite | CI + SR |
 | REQ-TST-05 | U | DualBranchBuildTest | CI |
 | REQ-TST-06 | U | TraceabilityIntegrityTest | CI |
+| REQ-SND-01 | U | SoundAssetsTest | CI |
+| REQ-SND-02 | U | SoundAssetsTest | CI |
+| REQ-SND-03 | G | BlockMechanicsGameTestSuite (GUI open path) | CI + SR |
+| REQ-SND-04 | U | SoundAssetsTest | CI |
+| REQ-SND-05 | U | SoundAssetsTest | CI |
+| REQ-LOG-01 | U | ModLogSourceTest | CI |
+| REQ-LOG-02 | U | ModLogSourceTest | CI |
+| REQ-LOG-03 | U | ModLogSourceTest | CI |
