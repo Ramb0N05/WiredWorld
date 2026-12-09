@@ -91,6 +91,17 @@ public final class BlockMechanicsGameTestSuite {
     //? if <26.1 {
     /*@GameTest(template = "empty3x3x3")
     *///?}
+    public static void switchDebug(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(1, 1, 0), ModBlocks.SWITCH.get());
+        helper.setBlock(new BlockPos(1, 1, 1), ModBlocks.SWITCH.get());
+        helper.setBlock(new BlockPos(1, 1, 2), ModBlocks.SWITCH.get());
+        helper.fail("DEBUG " + helper.getBlockState(new BlockPos(1, 1, 0)) + " | "
+                + helper.getBlockState(new BlockPos(1, 1, 1)) + " | " + helper.getBlockState(new BlockPos(1, 1, 2)));
+    }
+
+    //? if <26.1 {
+    /*@GameTest(template = "empty3x3x3")
+    *///?}
     public static void switchLineForms(GameTestHelper helper) {
         helper.setBlock(new BlockPos(1, 1, 0), ModBlocks.SWITCH.get());
         helper.setBlock(new BlockPos(1, 1, 1), ModBlocks.SWITCH.get());
