@@ -254,6 +254,14 @@ tasks.register<Jar>("clientJar") {
     archiveClassifier = "client"
     archiveBaseName = "wiredworld-client"
     from(sourceSets["client"].output)
+    // Client code references shared main classes (ModNetworking, ModSounds,
+    // DeviceBlock, config, ...). Ship all main classes except the docker engine
+    // adapter package so the client jar stays docker-free (REQ-VAR-04/07) but
+    // fully functional on its own.
+    from(sourceSets["main"].output) {
+        exclude("com/wiredworld/docker/**")
+        exclude("META-INF/**")
+    }
     from(clientModMetadata)
 }
 

@@ -7,8 +7,11 @@ package com.wiredworld.blocks;
 import com.wiredworld.network.ModNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -158,10 +161,15 @@ public class MonitorBlock extends HorizontalDirectionalBlock implements EntityBl
             int width = bounds[0];
             int height = bounds[1];
             BlockPos primary = component.stream().min(BlockPos::compareTo).orElse(pos);
+            BlockState primaryState = level.getBlockState(primary);
+            boolean wasMultiblock = primaryState.getValue(WIDTH) == width && primaryState.getValue(HEIGHT) == height;
             for (BlockPos segment : component) {
                 int column = horizontalCoordinate(segment, facing) - bounds[2];
                 int row = segment.getY() - bounds[3];
                 applySegment(level, segment, width, height, column, row, segment.equals(primary));
+            }
+            if (!wasMultiblock) {
+                confirmFormation(level, primary, width, height);
             }
         } else {
             for (BlockPos segment : component) {
@@ -235,6 +243,16 @@ public class MonitorBlock extends HorizontalDirectionalBlock implements EntityBl
     private static int horizontalCoordinate(BlockPos pos, Direction facing) {
         boolean northSouth = facing == Direction.NORTH || facing == Direction.SOUTH;
         return northSouth ? pos.getX() : pos.getZ();
+    }
+
+    /** Mekanism-style formation confirmation: sound plus particles at the primary segment. */
+    private void confirmFormation(Level level, BlockPos primary, int width, int height) {
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.playSound(null, primary, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0f, 1.0f);
+            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                    primary.getX() + 0.5, primary.getY() + 0.5, primary.getZ() + 0.5,
+                    12, 0.4 * width, 0.4 * height, 0.4, 0.05);
+        }
     }
 
     private void applySegment(Level level, BlockPos pos, int width, int height, int column, int row,

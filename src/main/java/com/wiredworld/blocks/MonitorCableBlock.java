@@ -20,9 +20,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Monitor cable: connects only to monitor blocks (REQ-BLK-03, REQ-MON-04) -
- * never to devices, network cables or other cables. Same six booleans as the
- * network cable (REQ-BLK-02).
+ * Monitor cable: connects to monitor blocks and to other monitor cables of the
+ * same type (REQ-BLK-03, REQ-MON-04) - never to devices, network cables or
+ * other cable types. Same six booleans as the network cable (REQ-BLK-02).
  */
 public class MonitorCableBlock extends Block {
 
@@ -54,7 +54,8 @@ public class MonitorCableBlock extends Block {
     }
 
     public static boolean connectsTo(BlockState neighbor) {
-        return neighbor.getBlock() instanceof MonitorBlock;
+        return neighbor.getBlock() instanceof MonitorBlock
+                || neighbor.getBlock() instanceof MonitorCableBlock;
     }
 
     @Override

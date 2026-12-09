@@ -41,6 +41,20 @@ public final class WiredWorld {
 
     private static DockerEngineAdapter engineAdapter;
 
+    /**
+     * True when the docker engine adapter is on the classpath, i.e. the full jar
+     * is installed and a simulation manager can run. The minimal client jar
+     * ships no docker classes, so this returns false there (REQ-GUI-08).
+     */
+    public static boolean simulationManagerAvailable() {
+        try {
+            Class.forName("com.wiredworld.docker.DockerJavaEngineAdapter");
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
+    }
+
     public WiredWorld(IEventBus modBus, ModContainer container) {
         ModLog.init();
         ModLog.info("WiredWorld mod construction started");

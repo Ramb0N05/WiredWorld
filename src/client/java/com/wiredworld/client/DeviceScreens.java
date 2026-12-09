@@ -5,11 +5,11 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 //?} else {
 /*import net.minecraft.client.gui.GuiGraphics;
 *///?}
+import com.wiredworld.WiredWorld;
 import com.wiredworld.config.WiredWorldConfig;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.fml.ModList;
 
 /**
  * Client screens for the device GUIs (REQ-GUI-03 to REQ-GUI-08). All data is
@@ -54,13 +54,13 @@ public final class DeviceScreens {
         }
 
         /**
-         * The simulation hint is only relevant for the minimal variant: when the
-         * full variant (mod id wiredworld-full) is installed, the real simulation
-         * runs and no hint is shown. Otherwise the client config decides.
+         * The simulation hint is only shown when no simulation manager is
+         * available, i.e. in single player with the minimal client jar (which
+         * ships no docker engine adapter). With the full jar the simulation
+         * runs, so no hint is needed. Otherwise the client config decides.
          */
         private static boolean showSimulationHint() {
-            ModList modList = ModList.get();
-            if (modList != null && modList.isLoaded("wiredworld-full")) {
+            if (WiredWorld.simulationManagerAvailable()) {
                 return false;
             }
             return WiredWorldConfig.client == null || WiredWorldConfig.client.showSimulationHint.get();

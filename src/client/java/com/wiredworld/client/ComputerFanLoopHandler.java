@@ -18,8 +18,8 @@ import java.util.Set;
 
 /**
  * Client-side manager of the seamless computer fan loop (REQ-SND-04): exactly
- * one looping sound instance per loaded, powered computer block (computers
- * only, not router/switch/modem/monitor). Instances start when a computer is
+ * one looping sound instance per loaded, powered computer or browser computer
+ * block (not router/switch/modem/monitor). Instances start when the device is
  * powered and stop when it leaves the powered state or the hearing range.
  */
 public final class ComputerFanLoopHandler {
@@ -52,7 +52,9 @@ public final class ComputerFanLoopHandler {
                 for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
                     BlockState state = blockEntity.getBlockState();
                     if (state.getBlock() instanceof DeviceBlock device
-                            && device.role() == DeviceRole.COMPUTER
+                            && (device.role() == DeviceRole.COMPUTER
+                            || device.role() == DeviceRole.BROWSER
+                            || device.role() == DeviceRole.ADMIN_BROWSER)
                             && state.getValue(DeviceBlock.POWERED)) {
                         poweredComputers.add(blockEntity.getBlockPos());
                     }

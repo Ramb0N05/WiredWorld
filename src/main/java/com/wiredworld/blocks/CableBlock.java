@@ -23,9 +23,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Network cable block. Carries exactly the six connection booleans
- * north/east/south/west/up/down (REQ-BLK-02) and connects only to orthogonally
- * adjacent switch, PoE, device or monitor blocks (REQ-BLK-03). Network cables
- * never connect to other cables - including Mekanism cables.
+ * north/east/south/west/up/down (REQ-BLK-02) and connects to orthogonally
+ * adjacent network cables of the same type, switch, PoE, device or monitor
+ * blocks (REQ-BLK-03). Network cables never connect to other cable types -
+ * including Mekanism cables.
  */
 public class CableBlock extends Block {
 
@@ -65,7 +66,8 @@ public class CableBlock extends Block {
     }
 
     public static boolean connectsTo(BlockState neighbor) {
-        return neighbor.getBlock() instanceof SwitchBlock
+        return neighbor.getBlock() instanceof CableBlock
+                || neighbor.getBlock() instanceof SwitchBlock
                 || neighbor.getBlock() instanceof PoeInjectorBlock
                 || neighbor.getBlock() instanceof PoeExtractorBlock
                 || neighbor.getBlock() instanceof DeviceBlock
