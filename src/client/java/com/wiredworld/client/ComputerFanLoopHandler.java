@@ -6,7 +6,6 @@ import com.wiredworld.core.DeviceRole;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -39,11 +38,13 @@ public final class ComputerFanLoopHandler {
             return;
         }
         Set<BlockPos> poweredComputers = new HashSet<>();
-        ChunkPos playerChunk = minecraft.player.chunkPosition();
+        BlockPos playerPos = minecraft.player.blockPosition();
+        int centerCx = playerPos.getX() >> 4;
+        int centerCz = playerPos.getZ() >> 4;
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
-                int cx = playerChunk.x + dx;
-                int cz = playerChunk.z + dz;
+                int cx = centerCx + dx;
+                int cz = centerCz + dz;
                 if (!level.hasChunk(cx, cz)) {
                     continue;
                 }
