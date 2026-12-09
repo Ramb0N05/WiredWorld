@@ -159,6 +159,7 @@ public class SwitchBlock extends Block implements EntityBlock {
      */
     private void updateMultiblock(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
+        System.err.println("WWDEBUG updateMultiblock at " + pos + " state=" + state);
         if (!(state.getBlock() instanceof SwitchBlock)) {
             return;
         }
