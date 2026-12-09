@@ -39,7 +39,7 @@ public final class ModItems {
     public static final DeferredHolder<Item, ? extends Item> CIRCUIT_BOARD =
             ITEMS.register("circuit_board", () -> new Item(new Item.Properties()));
 
-    /** Display-only item that renders the mod icon; used as the creative tab icon. */
+    // Display-only item that renders the mod icon; used as the creative tab icon.
     public static final DeferredHolder<Item, ? extends Item> TAB_ICON =
             ITEMS.register("tab_icon", () -> new Item(new Item.Properties()));
     *///?}
